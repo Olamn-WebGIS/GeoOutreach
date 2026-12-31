@@ -183,7 +183,7 @@ export default function Home() {
       } else {
         setNotice(
           action === "approve" || action === "approve_followup"
-            ? "Approved and queued. It was not sent."
+            ? "Approved and queued directly. It was not sent."
             : action === "skip"
               ? "Lead disqualified."
               : "Draft saved.",
@@ -203,7 +203,7 @@ export default function Home() {
 
   const sentToday = leads.filter((lead) => lead.status === "Sent" && lead.sent_at?.slice(0, 10) === today).length;
   const drafts = leads.filter((lead) => lead.status === "Pending Review").length;
-  const queued = leads.filter((lead) => lead.status === "Approved" || lead.status === "Queued").length;
+  const queued = leads.filter((lead) => lead.status === "Queued").length;
 
   return (
     <main className="app-shell">
@@ -222,7 +222,7 @@ export default function Home() {
         <section className="stats-grid">
           <article className="stat-card"><span>Total leads</span><strong>{leads.length}</strong></article>
           <article className="stat-card"><span>Drafts awaiting review</span><strong>{drafts}</strong></article>
-          <article className="stat-card"><span>Approved & queued</span><strong>{queued}</strong></article>
+          <article className="stat-card"><span>Queued for sending</span><strong>{queued}</strong></article>
           <article className="stat-card"><span>Sent today</span><strong>{sentToday} / 20</strong></article>
         </section>
 
@@ -286,7 +286,6 @@ export default function Home() {
             {[
               ["New","New"],
               ["Pending Review","Pending Review"],
-              ["Approved","Approved (review complete)"],
               ["Queued","Queued (waiting to send)"],
               ["Follow Up","Follow Up"],
               ["Sent","Sent"],
@@ -309,8 +308,8 @@ export default function Home() {
                   <td><span className={`status ${lead.status.toLowerCase().replace(" ", "-")}`}>{lead.status}</span></td>
                   <td>{lead.gis_audit_summary ? "Complete" : "Not run"}</td>
                   <td>
-                    {lead.status === "Approved" || lead.status === "Queued" || lead.status === "Sent" || lead.status === "Replied" || lead.status === "Skipped"
-                      ? <span className="table-muted-action">{lead.status === "Queued" ? "Queued" : lead.status === "Approved" ? "Approved" : "Closed"}</span>
+                    {lead.status === "Queued" || lead.status === "Sent" || lead.status === "Replied" || lead.status === "Skipped"
+                      ? <span className="table-muted-action">{lead.status === "Queued" ? "Queued" : "Closed"}</span>
                       : <button className="table-button" onClick={() => openLead(lead)}>Review</button>}
                   </td>
                 </tr>

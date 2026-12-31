@@ -82,7 +82,7 @@ export async function PATCH(request: NextRequest) {
   const update: Record<string, unknown> = {};
   for (const key of allowed) if (key in fields) update[key] = fields[key];
   if (body.action === "approve") {
-    update.status = "Approved";
+    update.status = "Queued";
     update.scheduled_for = new Date().toISOString();
   } else if (body.action === "save") {
     update.status = "Pending Review";

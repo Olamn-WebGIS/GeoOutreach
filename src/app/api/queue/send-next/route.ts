@@ -82,16 +82,6 @@ export async function GET(request: NextRequest) {
       return NextResponse.json({ skipped: "Rate interval not elapsed", waitMinutes: Math.ceil((intervalMinutes * 60 * 1000 - elapsed) / 60000) });
     }
 
-    const { data: approvedLead } = await supabase
-      .from("leads")
-      .select("id")
-      .eq("status", "Approved")
-      .order("scheduled_for", { ascending: true })
-      .limit(1)
-      .maybeSingle();
-    if (approvedLead) {
-      await supabase.from("leads").update({ status: "Queued" }).eq("id", approvedLead.id);
-    }
   }
 
   const { data: lead } = await supabase

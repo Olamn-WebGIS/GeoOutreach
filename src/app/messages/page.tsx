@@ -140,7 +140,7 @@ export default function MessagesPage() {
             }) : (
               <div className="conversation-empty">
                 <strong>No sent or replied messages yet</strong>
-                <span>Approved emails will appear here after sending.</span>
+                <span>Queued emails will appear here after sending.</span>
               </div>
             )}
           </div>

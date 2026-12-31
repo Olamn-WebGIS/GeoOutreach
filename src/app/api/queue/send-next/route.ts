@@ -93,13 +93,13 @@ export async function GET(request: NextRequest) {
     .single();
   if (!lead) return NextResponse.json({ skipped: "No queued leads" });
   if (!lead.email || !isValidEmailFormat(lead.email)) {
-    await supabase.from("leads").update({ status: "Pending Review", notes: `${lead.notes ? `${lead.notes}\n` : ""}Send skipped: invalid recipient email.` }).eq("id", lead.id);
+    await supabase.from("leads").update({ status: "Failed", notes: `${lead.notes ? `${lead.notes}\n` : ""}Send failed: invalid recipient email.` }).eq("id", lead.id);
     return NextResponse.json({ skipped: "Invalid recipient email", leadId: lead.id });
   }
   const mailerConfig = getMailerConfig(settings?.sender_name);
   if (!isMailerConfigured(mailerConfig)) {
     const message = "SMTP credentials are not configured.";
-    await supabase.from("leads").update({ notes: `${lead.notes ? `${lead.notes}\n` : ""}${message}` }).eq("id", lead.id);
+    await supabase.from("leads").update({ status: "Failed", notes: `${lead.notes ? `${lead.notes}\n` : ""}${message}` }).eq("id", lead.id);
     return NextResponse.json({ skipped: message }, { status: 503 });
   }
 
@@ -153,7 +153,7 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({ sent: true, leadId: lead.id, recipient: lead.email });
   } catch (error) {
     const message = error instanceof Error ? error.message : "Unknown SMTP error";
-    await supabase.from("leads").update({ notes: `${lead.notes ? `${lead.notes}\n` : ""}Send error: ${message}` }).eq("id", lead.id);
+    await supabase.from("leads").update({ status: "Failed", follow_up_status: lead.follow_up_status === "Queued" ? "Skipped" : lead.follow_up_status, notes: `${lead.notes ? `${lead.notes}\n` : ""}Send failed: ${message}` }).eq("id", lead.id);
     return NextResponse.json({ sent: false, error: message, leadId: lead.id }, { status: 502 });
   }
 }

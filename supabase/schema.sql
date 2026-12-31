@@ -56,7 +56,7 @@ on conflict (id) do nothing;
 
 alter table public.leads drop constraint if exists leads_status_check;
 alter table public.leads add constraint leads_status_check
-  check (status in ('New','Draft Ready','Pending Review','Draft','Queued','Follow Up','Sent','Replied','Skipped','Needs Enrichment','needs_enrichment','pending_review','draft','follow_up','Follow Up'));
+  check (status in ('New','Draft Ready','Pending Review','Draft','Queued','Failed','Follow Up','Sent','Replied','Skipped','Needs Enrichment','needs_enrichment','pending_review','draft','failed','Failed','follow_up','Follow Up'));
 
 update public.leads set status = 'Queued' where status = 'Approved';
 

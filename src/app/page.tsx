@@ -8,7 +8,7 @@ export default function Home() {
   const [leads, setLeads] = useState<Lead[]>([]);
   const [region, setRegion] = useState("");
   const [segment, setSegment] = useState("");
-  const [status, setStatus] = useState("Pending Review");
+  const [status, setStatus] = useState("");
   const [selected, setSelected] = useState<Lead | null>(null);
   const [draft, setDraft] = useState<Lead | null>(null);
   const [busy, setBusy] = useState("");
@@ -287,6 +287,7 @@ export default function Home() {
               ["New","New"],
               ["Pending Review","Pending Review"],
               ["Queued","Queued (waiting to send)"],
+              ["Failed","Failed"],
               ["Follow Up","Follow Up"],
               ["Sent","Sent"],
               ["Replied","Replied"],
@@ -308,7 +309,7 @@ export default function Home() {
                   <td><span className={`status ${lead.status.toLowerCase().replace(" ", "-")}`}>{lead.status}</span></td>
                   <td>{lead.gis_audit_summary ? "Complete" : "Not run"}</td>
                   <td>
-                    {lead.status === "Queued" || lead.status === "Sent" || lead.status === "Replied" || lead.status === "Skipped"
+                    {lead.status === "Queued" || lead.status === "Sent" || lead.status === "Replied" || lead.status === "Skipped" || lead.status === "Failed"
                       ? <span className="table-muted-action">{lead.status === "Queued" ? "Queued" : "Closed"}</span>
                       : <button className="table-button" onClick={() => openLead(lead)}>Review</button>}
                   </td>

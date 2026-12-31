@@ -105,6 +105,7 @@ td small { display: block; color: var(--muted); margin-top: 3px; }
 .status.pending-review { background: #fff3dc; color: #8b5d1e; }
 .status.approved { background: #e3f1e8; color: #2f6b46; }
 .status.queued { background: #dff0fb; color: #2f6588; }
+.status.failed { background: #fde2df; color: #9d3e34; }
 .status.sent { background: #e7eff7; color: #3f6688; }
 .status.replied { background: #eee9f7; color: #654c87; }
 .status.skipped { background: #f2eeee; color: #8a6662; }

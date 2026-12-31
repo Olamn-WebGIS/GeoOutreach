@@ -1,0 +1,19 @@
+{
+  "name": "GeoOutreach",
+  "short_name": "GeoOutreach",
+  "description": "GIS lead discovery and approval-based outreach",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#f4f7f5",
+  "theme_color": "#183426",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

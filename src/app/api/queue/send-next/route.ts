@@ -90,7 +90,7 @@ export async function GET(request: NextRequest) {
     .or("status.eq.Queued,follow_up_status.eq.Queued")
     .order("created_at", { ascending: true })
     .limit(1)
-    .single();
+    .maybeSingle();
   if (!lead) return NextResponse.json({ skipped: "No queued leads" });
   if (!lead.email || !isValidEmailFormat(lead.email)) {
     await supabase.from("leads").update({ status: "Failed", notes: `${lead.notes ? `${lead.notes}\n` : ""}Send failed: invalid recipient email.` }).eq("id", lead.id);

@@ -159,7 +159,6 @@ export default function MessagesPage() {
                 </div>
                 <div className="chat-actions">
                   {active.lead.website && <a className="secondary-button" href={active.lead.website} target="_blank" rel="noreferrer">Website</a>}
-                  <a className="primary-button" href={`/?lead=${active.lead.id}`}>Lead details</a>
                 </div>
               </header>
 

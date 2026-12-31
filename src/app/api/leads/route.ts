@@ -88,7 +88,12 @@ export async function PATCH(request: NextRequest) {
     update.status = "Pending Review";
   }
 
-  const { error } = await supabase.from("leads").update(update).eq("id", body.id);
+  const { data: saved, error } = await supabase
+    .from("leads")
+    .update(update)
+    .eq("id", body.id)
+    .select("id,status,scheduled_for")
+    .single();
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });
-  return NextResponse.json({ ok: true });
+  return NextResponse.json({ ok: true, lead: saved });
 }

@@ -25,7 +25,7 @@ create table if not exists public.leads (
   matched_proof_asset text,
   email_subject text,
   email_body text,
-  status text not null default 'New' check (status in ('New','Draft Ready','Approved','Queued','Sent','Replied','Skipped')),
+  status text not null default 'New',
   scheduled_for timestamptz,
   sent_at timestamptz,
   notes text,

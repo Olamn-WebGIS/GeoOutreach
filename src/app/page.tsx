@@ -329,7 +329,6 @@ export default function Home() {
                   <label>Recipient email<input value={draft.email ?? ""} onChange={(event) => setDraft({ ...draft, email: event.target.value })} placeholder="name@company.com" /></label>
                   <label>Subject<input value={draft.email_subject ?? ""} onChange={(event) => setDraft({ ...draft, email_subject: event.target.value })} /></label>
                   <label>Email body<textarea className="email-body" value={draft.email_body ?? ""} onChange={(event) => setDraft({ ...draft, email_body: event.target.value })} /></label>
-                  <label>Follow-up / internal notes<textarea value={draft.notes ?? ""} onChange={(event) => setDraft({ ...draft, notes: event.target.value })} placeholder="Follow up in 4 days..." /></label>
                   <div className="follow-up-draft">
                     <div className="follow-up-heading">
                       <strong>AI follow-up</strong>

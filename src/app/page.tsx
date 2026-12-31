@@ -355,7 +355,7 @@ export default function Home() {
                   <label>Email body<textarea className="email-body" value={draft.email_body ?? ""} onChange={(event) => setDraft({ ...draft, email_body: event.target.value })} /></label>
                   <div className="follow-up-draft">
                     <div className="follow-up-heading">
-                      <strong>AI follow-up</strong>
+                      <strong>Follow-up</strong>
                       <span className={`status ${followUpAvailable ? "pending-review" : "needs-enrichment"}`}>
                         {followUpAvailable ? "Follow Up available" : "Available after 4 working days"}
                       </span>

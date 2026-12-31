@@ -82,3 +82,15 @@ The `GeoOutreach Automated Discovery` workflow runs every 12 hours at minute 43 
 ## 9. Follow-up workflow
 
 After an initial email is sent, GeoOutreach schedules a follow-up using `Default follow-up days` in Settings. When the date arrives, Gemini generates a first follow-up from the original email/thread. The lead moves to Pending Review, and no follow-up is sent until you click **Approve Follow-up**. You can also generate or edit it manually in the lead review drawer. Replied leads are excluded.
+
+## 10. Gmail reply notifications
+
+Gmail replies can be imported only for threads that GeoOutreach sent. Configure Google OAuth and Pub/Sub using:
+
+- `GOOGLE_CLIENT_ID`
+- `GOOGLE_CLIENT_SECRET`
+- `GOOGLE_REFRESH_TOKEN`
+- `GOOGLE_PUBSUB_TOPIC`
+- `GOOGLE_PUBSUB_AUDIENCE`
+
+The incoming webhook must match Gmail `In-Reply-To` or `References` headers against `message_id` values stored in `email_messages`. Unmatched Gmail messages are ignored.

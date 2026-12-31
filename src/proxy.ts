@@ -6,6 +6,9 @@ export function proxy(request: NextRequest) {
     || request.nextUrl.pathname === "/api/queue/send-next"
     || request.nextUrl.pathname === "/api/discover/run-batch"
     || request.nextUrl.pathname === "/api/followups/generate"
+    || request.nextUrl.pathname === "/manifest.webmanifest"
+    || request.nextUrl.pathname === "/sw.js"
+    || request.nextUrl.pathname === "/icon.svg"
   ) {
     return NextResponse.next();
   }

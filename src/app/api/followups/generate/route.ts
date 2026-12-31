@@ -79,7 +79,7 @@ Adeoye Favour Olamilekan — Remote Sensing, GIS & WebGIS Developer`;
       follow_up_subject: subject,
       follow_up_body: bodyText,
       follow_up_status: "Pending Review",
-      status: "Pending Review",
+      status: "Follow Up",
     }).eq("id", lead.id);
     if (updateError) return NextResponse.json({ error: updateError.message }, { status: 500 });
     return NextResponse.json({

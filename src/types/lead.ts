@@ -6,7 +6,7 @@ export type LeadSegment =
   | "AgriTech/Climate"
   | "Remote Sensing/Photogrammetry"
   | "Environmental/Agritech";
-export type LeadStatus = "New" | "Pending Review" | "Draft" | "Approved" | "Queued" | "Sent" | "Replied" | "Skipped" | "Needs Enrichment";
+export type LeadStatus = "New" | "Pending Review" | "Draft" | "Approved" | "Queued" | "Follow Up" | "Sent" | "Replied" | "Skipped" | "Needs Enrichment";
 
 export interface Lead {
   id: string;

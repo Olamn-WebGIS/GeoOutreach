@@ -22,6 +22,11 @@ export default function Home() {
   const [reviewTab, setReviewTab] = useState<"details" | "conversation">("details");
   const [messages, setMessages] = useState<EmailMessage[]>([]);
   const [replyBody, setReplyBody] = useState("");
+  const followUpAvailable = Boolean(
+    draft?.follow_up_at
+    && new Date(draft.follow_up_at).getTime() <= Date.now()
+    && draft.status !== "Replied"
+  );
 
   const loadLeads = useCallback(async () => {
     const params = new URLSearchParams();
@@ -278,7 +283,17 @@ export default function Home() {
           </select></label>
           <label>Status<select value={status} onChange={(event) => setStatus(event.target.value)}>
             <option value="">All statuses</option>
-            {["New","Pending Review","Approved","Queued","Sent","Replied","Skipped","Needs Enrichment"].map((item) => <option key={item}>{item}</option>)}
+            {[
+              ["New","New"],
+              ["Pending Review","Pending Review"],
+              ["Approved","Approved (review complete)"],
+              ["Queued","Queued (waiting to send)"],
+              ["Follow Up","Follow Up"],
+              ["Sent","Sent"],
+              ["Replied","Replied"],
+              ["Skipped","Skipped"],
+              ["Needs Enrichment","Needs Enrichment"],
+            ].map(([value,label]) => <option key={value} value={value}>{label}</option>)}
           </select></label>
         </section>
 
@@ -293,7 +308,11 @@ export default function Home() {
                   <td>{lead.region_priority}</td><td>{lead.segment}</td>
                   <td><span className={`status ${lead.status.toLowerCase().replace(" ", "-")}`}>{lead.status}</span></td>
                   <td>{lead.gis_audit_summary ? "Complete" : "Not run"}</td>
-                  <td><button className="table-button" onClick={() => openLead(lead)}>Review</button></td>
+                  <td>
+                    {lead.status === "Approved" || lead.status === "Queued" || lead.status === "Sent" || lead.status === "Replied" || lead.status === "Skipped"
+                      ? <span className="table-muted-action">{lead.status === "Queued" ? "Queued" : lead.status === "Approved" ? "Approved" : "Closed"}</span>
+                      : <button className="table-button" onClick={() => openLead(lead)}>Review</button>}
+                  </td>
                 </tr>
               ))}</tbody>
             </table>
@@ -332,18 +351,24 @@ export default function Home() {
                   <div className="follow-up-draft">
                     <div className="follow-up-heading">
                       <strong>AI follow-up</strong>
-                      {draft.follow_up_status && <span className={`status ${draft.follow_up_status.toLowerCase().replaceAll(" ", "-")}`}>{draft.follow_up_status}</span>}
+                      <span className={`status ${followUpAvailable ? "pending-review" : "needs-enrichment"}`}>
+                        {followUpAvailable ? "Follow Up available" : "Available after 4 working days"}
+                      </span>
                     </div>
-                    <label>Follow-up subject
-                      <input value={draft.follow_up_subject ?? ""} onChange={(event) => setDraft({ ...draft, follow_up_subject: event.target.value })} placeholder="Generated after the initial email is sent" />
-                    </label>
-                    <label>Follow-up email
-                      <textarea value={draft.follow_up_body ?? ""} onChange={(event) => setDraft({ ...draft, follow_up_body: event.target.value })} placeholder="Gemini will draft this from the original email and reply thread." />
-                    </label>
-                    <div className="follow-up-actions">
-                      <button className="secondary-button" onClick={() => leadAction("generate_followup")} disabled={Boolean(busy)}>Generate Follow-up</button>
-                      <button className="primary-button" onClick={() => leadAction("approve_followup")} disabled={Boolean(busy) || !draft.follow_up_body}>Approve Follow-up</button>
-                    </div>
+                    {followUpAvailable && (
+                      <>
+                        <label>Follow-up subject
+                          <input value={draft.follow_up_subject ?? ""} onChange={(event) => setDraft({ ...draft, follow_up_subject: event.target.value })} placeholder="Generated after the initial email is sent" />
+                        </label>
+                        <label>Follow-up email
+                          <textarea value={draft.follow_up_body ?? ""} onChange={(event) => setDraft({ ...draft, follow_up_body: event.target.value })} placeholder="Gemini will draft this from the original email and reply thread." />
+                        </label>
+                        <div className="follow-up-actions">
+                          <button className="secondary-button" onClick={() => leadAction("generate_followup")} disabled={Boolean(busy)}>Generate Follow-up</button>
+                          <button className="primary-button" onClick={() => leadAction("approve_followup")} disabled={Boolean(busy) || !draft.follow_up_body}>Approve Follow-up</button>
+                        </div>
+                      </>
+                    )}
                   </div>
                 </div>
                 <div className="review-actions">

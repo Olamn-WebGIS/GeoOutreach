@@ -3,6 +3,16 @@ import { getSupabaseAdmin } from "@/lib/supabase";
 import { isValidEmailFormat } from "@/lib/email";
 import { createMailer, getMailerConfig, isMailerConfigured } from "@/lib/mailer";
 
+function addWorkingDays(from: Date, days: number): Date {
+  const result = new Date(from);
+  let remaining = days;
+  while (remaining > 0) {
+    result.setDate(result.getDate() + 1);
+    if (result.getDay() !== 0 && result.getDay() !== 6) remaining -= 1;
+  }
+  return result;
+}
+
 export async function GET(request: NextRequest) {
   const secret = request.headers.get("x-cron-secret") ?? request.headers.get("authorization")?.replace(/^Bearer\s+/i, "");
   if (!process.env.CRON_SECRET || secret !== process.env.CRON_SECRET) {
@@ -71,12 +81,23 @@ export async function GET(request: NextRequest) {
     if (elapsed < intervalMinutes * 60 * 1000) {
       return NextResponse.json({ skipped: "Rate interval not elapsed", waitMinutes: Math.ceil((intervalMinutes * 60 * 1000 - elapsed) / 60000) });
     }
+
+    const { data: approvedLead } = await supabase
+      .from("leads")
+      .select("id")
+      .eq("status", "Approved")
+      .order("scheduled_for", { ascending: true })
+      .limit(1)
+      .maybeSingle();
+    if (approvedLead) {
+      await supabase.from("leads").update({ status: "Queued" }).eq("id", approvedLead.id);
+    }
   }
 
   const { data: lead } = await supabase
     .from("leads")
     .select("*")
-    .eq("status", "Queued")
+    .or("status.eq.Queued,follow_up_status.eq.Queued")
     .order("created_at", { ascending: true })
     .limit(1)
     .single();
@@ -134,7 +155,7 @@ export async function GET(request: NextRequest) {
       : {
           status: "Sent",
           sent_at: now.toISOString(),
-          follow_up_at: new Date(now.getTime() + (settings?.default_followup_days ?? 4) * 24 * 60 * 60 * 1000).toISOString(),
+          follow_up_at: addWorkingDays(now, settings?.default_followup_days ?? 4).toISOString(),
           follow_up_status: "Not Scheduled",
         };
     const { error } = await supabase.from("leads").update(update).eq("id", lead.id);

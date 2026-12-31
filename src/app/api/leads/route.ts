@@ -59,7 +59,7 @@ export async function PATCH(request: NextRequest) {
       follow_up_subject: subject,
       follow_up_body: followUpBody,
       follow_up_status: "Queued",
-      status: "Queued",
+      status: "Follow Up",
     }).eq("id", body.id);
     if (error) return NextResponse.json({ error: error.message }, { status: 500 });
     return NextResponse.json({ ok: true });
@@ -82,7 +82,7 @@ export async function PATCH(request: NextRequest) {
   const update: Record<string, unknown> = {};
   for (const key of allowed) if (key in fields) update[key] = fields[key];
   if (body.action === "approve") {
-    update.status = "Queued";
+    update.status = "Approved";
     update.scheduled_for = new Date().toISOString();
   } else if (body.action === "save") {
     update.status = "Pending Review";

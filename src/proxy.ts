@@ -4,6 +4,7 @@ export function proxy(request: NextRequest) {
   if (
     request.nextUrl.pathname === "/api/webhooks/zoho"
     || request.nextUrl.pathname === "/api/queue/send-next"
+    || request.nextUrl.pathname === "/api/queue/status"
     || request.nextUrl.pathname === "/api/discover/run-batch"
     || request.nextUrl.pathname === "/api/followups/generate"
     || request.nextUrl.pathname === "/manifest.webmanifest"

@@ -24,9 +24,21 @@ export async function GET(request: NextRequest) {
     .order("sent_at", { ascending: false })
     .limit(1);
 
+  const { data: settings } = await supabase
+    .from("settings")
+    .select("daily_limit,interval_minutes,sending_window_start,sending_window_end")
+    .eq("id", 1)
+    .maybeSingle();
+
   return NextResponse.json({
     queued: queued ?? 0,
     failed: failed ?? 0,
     latestSent: latest?.[0] ?? null,
+    smtpConfigured: Boolean(
+      process.env.SMTP_HOST
+      && process.env.SMTP_USER
+      && process.env.SMTP_PASS
+    ),
+    settings: settings ?? null,
   });
 }

@@ -28,6 +28,10 @@ jobs:
           fi
 
           BASE_URL="${GEOOUTREACH_URL%/}"
+          if [[ ! "$BASE_URL" =~ ^https?:// ]]; then
+            echo "GEOOUTREACH_URL must start with http:// or https://"
+            exit 1
+          fi
           RESPONSE_FILE="$(mktemp)"
           HTTP_STATUS="$(
             curl --silent --show-error \

@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getSupabaseAdmin } from "@/lib/supabase";
-import { fetchWebsiteEvidence, runOverpassAudit } from "@/lib/audit";
+import { fetchWebsiteEvidence, isLikelyPublicEmail, runOverpassAudit } from "@/lib/audit";
 import { containsOutreachPlaceholder, outreachPlaybook } from "@/config/outreach-playbook";
 
 export async function POST(request: NextRequest) {
@@ -175,7 +175,9 @@ Adeoye Favour Olamilekan — Remote Sensing, GIS & WebGIS Developer`;
   const hasPlaceholder = containsOutreachPlaceholder(`${draftSubject}\n${draftBody}`);
   const cleanBody = !spatial.verified || hasPlaceholder ? fallbackBody : draftBody;
   const cleanSubject = containsOutreachPlaceholder(draftSubject) ? `${lead.company_name} + spatial workflows` : draftSubject;
-  const recipientEmail = lead.email || evidence.emails[0] || null;
+  const recipientEmail = lead.email && isLikelyPublicEmail(lead.email)
+    ? lead.email
+    : evidence.emails.find(isLikelyPublicEmail) || null;
   const update = {
     trigger_signal: ai.trigger_signal,
     spatial_bottleneck: ai.spatial_bottleneck,

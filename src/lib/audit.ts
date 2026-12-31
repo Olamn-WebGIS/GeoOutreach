@@ -8,6 +8,16 @@ export interface WebsiteEvidence {
   scraped: boolean;
 }
 
+export function isLikelyPublicEmail(email: string): boolean {
+  const normalized = email.trim().toLowerCase();
+  if (!/^[a-z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-z0-9.-]+\.[a-z]{2,}$/i.test(normalized)) return false;
+  const [local, domain] = normalized.split("@");
+  if (!local || !domain) return false;
+  if (domain.includes(".css") || domain.includes(".jpg") || domain.includes(".png") || domain.includes(".webp")) return false;
+  if (/\.(?:jpg|jpeg|png|gif|webp|css|js|svg)$/i.test(local)) return false;
+  return true;
+}
+
 export async function fetchWebsiteEvidence(website: string): Promise<WebsiteEvidence> {
   let origin: string;
   try {
@@ -70,7 +80,10 @@ export async function fetchWebsiteEvidence(website: string): Promise<WebsiteEvid
       $("script,style,noscript,svg").remove();
       const text = $("body").text().replace(/\s+/g, " ").trim();
       if (text) chunks.push(text.slice(0, 5000));
-      for (const match of html.matchAll(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi)) emails.add(match[0].toLowerCase());
+      for (const match of html.matchAll(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi)) {
+        const candidate = match[0].toLowerCase();
+        if (isLikelyPublicEmail(candidate)) emails.add(candidate);
+      }
       $("h1,h2,h3").each((_, el) => {
         const heading = $(el).text().replace(/\s+/g, " ").trim();
         if (heading.length > 4 && heading.length < 100) projects.add(heading);

@@ -22,6 +22,7 @@ export default function Home() {
   const [reviewTab, setReviewTab] = useState<"details" | "conversation">("details");
   const [messages, setMessages] = useState<EmailMessage[]>([]);
   const [replyBody, setReplyBody] = useState("");
+  const [actionError, setActionError] = useState("");
   const followUpAvailable = Boolean(
     draft?.follow_up_at
     && new Date(draft.follow_up_at).getTime() <= Date.now()
@@ -58,6 +59,7 @@ export default function Home() {
     setDraft({ ...lead });
     setReviewTab("details");
     setReplyBody("");
+    setActionError("");
     void loadThread(lead.id);
   }
 
@@ -156,6 +158,7 @@ export default function Home() {
 
   async function leadAction(action: "save" | "skip" | "approve" | "generate_followup" | "approve_followup") {
     if (!draft) return;
+    setActionError("");
     setBusy(
       action === "approve" || action === "approve_followup"
         ? "Validating and queuing..."
@@ -195,7 +198,9 @@ export default function Home() {
         setDraft(null);
       }
     } catch (error) {
-      setNotice(error instanceof Error ? error.message : "Action failed.");
+      const message = error instanceof Error ? error.message : "Action failed.";
+      setActionError(message);
+      setNotice(message);
     } finally {
       setBusy("");
     }
@@ -372,6 +377,7 @@ export default function Home() {
                   </div>
                 </div>
                 <div className="review-actions">
+                  {actionError && <div className="action-error" role="alert">{actionError}</div>}
                   <button className="danger-button" onClick={() => leadAction("skip")} disabled={Boolean(busy)}>Skip / Disqualify</button>
                   <div><button className="secondary-button" onClick={() => leadAction("save")} disabled={Boolean(busy)}>Save Draft</button><button className="primary-button" onClick={() => leadAction("approve")} disabled={Boolean(busy)}>Approve & Queue</button></div>
                 </div>

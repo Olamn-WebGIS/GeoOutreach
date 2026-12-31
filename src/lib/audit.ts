@@ -9,12 +9,36 @@ export interface WebsiteEvidence {
 }
 
 export async function fetchWebsiteEvidence(website: string): Promise<WebsiteEvidence> {
-  const origin = new URL(website).origin;
-  const paths = ["", "/about", "/projects", "/contact"];
+  let origin: string;
+  try {
+    origin = new URL(website).origin;
+  } catch {
+    return {
+      text: "",
+      emails: [],
+      decisionMakerNames: [],
+      projects: [],
+      scraped: false,
+    };
+  }
+  const paths = new Set([
+    "",
+    "/about",
+    "/about-us",
+    "/company",
+    "/team",
+    "/people",
+    "/staff",
+    "/leadership",
+    "/contact",
+    "/contact-us",
+    "/get-in-touch",
+    "/projects",
+    "/portfolio",
+  ]);
   const chunks: string[] = [];
   const emails = new Set<string>();
   const projects = new Set<string>();
-
   for (const path of paths) {
     try {
       const response = await fetch(`${origin}${path}`, {
@@ -24,6 +48,25 @@ export async function fetchWebsiteEvidence(website: string): Promise<WebsiteEvid
       if (!response.ok) continue;
       const html = await response.text();
       const $ = cheerio.load(html);
+      $("a[href]").each((_, el) => {
+        const href = $(el).attr("href")?.trim();
+        if (!href) return;
+        let absolute: URL;
+        try {
+          absolute = new URL(href, `${origin}${path}`);
+        } catch {
+          return;
+        }
+        if (absolute.origin !== origin) return;
+        const linkText = $(el).text().toLowerCase();
+        const hrefLower = absolute.pathname.toLowerCase();
+        if (
+          /about|company|team|people|staff|leadership|contact|touch|project|portfolio/.test(linkText)
+          || /\/(?:about|company|team|people|staff|leadership|contact|touch|project|portfolio)(?:\/|$)/.test(hrefLower)
+        ) {
+          paths.add(absolute.pathname);
+        }
+      });
       $("script,style,noscript,svg").remove();
       const text = $("body").text().replace(/\s+/g, " ").trim();
       if (text) chunks.push(text.slice(0, 5000));

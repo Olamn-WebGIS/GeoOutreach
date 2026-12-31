@@ -59,19 +59,19 @@ export async function POST(request: NextRequest) {
         .select("id,website,email,status")
         .in("website", websites);
       for (const lead of rows ?? []) {
-        if (!lead.email) {
-          await supabase.from("leads").update({ status: "Needs Enrichment" }).eq("id", lead.id);
-          needsEnrichment++;
-          continue;
-        }
         const auditResponse = await fetch(`${origin}/api/audit`, {
           method: "POST",
           headers: internalHeaders,
           body: JSON.stringify({ leadId: lead.id }),
           signal: AbortSignal.timeout(90000),
         });
-        if (auditResponse.ok) audited++;
-        else errors++;
+        if (auditResponse.ok) {
+          const audit = await auditResponse.json() as { status?: string };
+          audited++;
+          if (audit.status === "Needs Enrichment") needsEnrichment++;
+        } else {
+          errors++;
+        }
         await new Promise((resolve) => setTimeout(resolve, 600));
       }
     } catch {

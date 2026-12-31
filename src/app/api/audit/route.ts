@@ -74,9 +74,10 @@ export async function POST(request: NextRequest) {
   const portfolioUrl = settings?.portfolio_url?.trim()
     || process.env.PORTFOLIO_URL?.trim()
     || outreachPlaybook.portfolioUrl;
-  const safePortfolioUrl = /^(https?:\/\/)?(?!.*(?:your-|todo|\[))[^\s]+/i.test(portfolioUrl) && portfolioUrl
+  const normalizedPortfolioUrl = portfolioUrl.replace(/[.,;:!?]+$/, "").trim();
+  const safePortfolioUrl = /^(https?:\/\/)?(?!.*(?:your-|todo|\[))[^\s]+/i.test(normalizedPortfolioUrl) && normalizedPortfolioUrl
     && !/example\.com|yourdomain|your-portfolio/i.test(portfolioUrl)
-    ? portfolioUrl
+    ? normalizedPortfolioUrl
     : "";
   const apiKey = process.env.GEMINI_API_KEY;
   console.log("GeoOutreach audit:", {
@@ -124,6 +125,7 @@ Return valid JSON with keys trigger_signal, spatial_bottleneck, email_subject, e
 A complete natural email body should be 60-85 words.
 The subject must be under 50 characters.
 Strictly include the portfolio URL.
+Do not place any punctuation immediately after the portfolio URL.
 End exactly with:
 Adeoye Favour Olamilekan — Remote Sensing, GIS & WebGIS Developer`;
     try {

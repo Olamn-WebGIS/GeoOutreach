@@ -52,17 +52,17 @@ export const outreachPlaybook = {
     {
       subject: "A cleaner location workflow",
       body:
-        "Hi there, I noticed your team appears to work across multiple project locations. GIS workflows can help connect site context, infrastructure layers, and project updates so teams use one reliable view. I help firms build practical WebGIS tools around those workflows. Relevant examples are available at https://favour-portfolio-psi.vercel.app/. Would a short review of your current process be useful?",
+        "Hi there, I noticed your team appears to work across multiple project locations. GIS workflows can help connect site context, infrastructure layers, and project updates so teams use one reliable view. I help firms build practical WebGIS tools around those workflows. Relevant examples are available at https://favour-portfolio-psi.vercel.app/ Would a short review of your current process be useful?",
     },
     {
       subject: "Site imagery into project decisions",
       body:
-        "Hi there, I noticed your team works with changing project locations and environmental conditions. Repeatable imagery, change detection, and mapped site context can help teams compare progress and communicate findings without replacing on-site work. I build practical GIS and WebGIS delivery tools around those inputs. Relevant examples are available at https://favour-portfolio-psi.vercel.app/. Would a short workflow review be useful?",
+        "Hi there, I noticed your team works with changing project locations and environmental conditions. Repeatable imagery, change detection, and mapped site context can help teams compare progress and communicate findings without replacing on-site work. I build practical GIS and WebGIS delivery tools around those inputs. Relevant examples are available at https://favour-portfolio-psi.vercel.app/ Would a short workflow review be useful?",
     },
     {
       subject: "Turning survey data into usable layers",
       body:
-        "Hi there, surveying and project teams often have strong field data but limited time to turn it into a consistent spatial view. I help connect survey outputs, elevation context, and project boundaries to a clear GIS or WebGIS workflow. Relevant examples are available at https://favour-portfolio-psi.vercel.app/. Would it help to compare notes on one current project?",
+        "Hi there, surveying and project teams often have strong field data but limited time to turn it into a consistent spatial view. I help connect survey outputs, elevation context, and project boundaries to a clear GIS or WebGIS workflow. Relevant examples are available at https://favour-portfolio-psi.vercel.app/ Would it help to compare notes on one current project?",
     },
   ],
 };

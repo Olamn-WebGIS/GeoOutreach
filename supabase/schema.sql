@@ -1,0 +1,87 @@
+create extension if not exists "pgcrypto";
+
+do $$ begin
+  create type lead_status as enum ('New','Draft Ready','Approved','Queued','Sent','Replied','Skipped');
+exception
+  when duplicate_object then null;
+end $$;
+
+create table if not exists public.leads (
+  id uuid primary key default gen_random_uuid(),
+  company_name text not null,
+  website text not null unique,
+  country text not null,
+  region_priority text not null check (region_priority in ('North America','Europe','Other English-Speaking')),
+  city text,
+  latitude double precision,
+  longitude double precision,
+  segment text not null check (segment in ('Real Estate/PropTech','Engineering/EIA','WebGIS/SaaS','AgriTech/Climate')),
+  decision_maker_name text,
+  decision_maker_title text,
+  email text,
+  trigger_signal text,
+  spatial_bottleneck text,
+  gis_audit_summary text,
+  matched_proof_asset text,
+  email_subject text,
+  email_body text,
+  status text not null default 'New' check (status in ('New','Draft Ready','Approved','Queued','Sent','Replied','Skipped')),
+  scheduled_for timestamptz,
+  sent_at timestamptz,
+  notes text,
+  created_at timestamptz not null default now()
+);
+
+alter table public.leads add column if not exists follow_up_at timestamptz;
+alter table public.leads add column if not exists follow_up_subject text;
+alter table public.leads add column if not exists follow_up_body text;
+alter table public.leads add column if not exists follow_up_status text;
+alter table public.leads add column if not exists follow_up_sent_at timestamptz;
+
+create table if not exists public.settings (
+  id integer primary key default 1,
+  sender_name text not null default 'Adeoye Favour Olamilekan',
+  sender_email text not null default '',
+  portfolio_url text not null default 'https://favour-portfolio-psi.vercel.app/',
+  daily_limit integer not null default 20,
+  interval_minutes integer not null default 60,
+  sending_window_start text not null default '09:00',
+  sending_window_end text not null default '18:00',
+  default_followup_days integer not null default 4,
+  constraint settings_singleton check (id = 1)
+);
+
+insert into public.settings (id) values (1)
+on conflict (id) do nothing;
+
+alter table public.leads drop constraint if exists leads_status_check;
+alter table public.leads add constraint leads_status_check
+  check (status in ('New','Draft Ready','Pending Review','Draft','Approved','Queued','Sent','Replied','Skipped','Needs Enrichment','needs_enrichment','pending_review','draft'));
+
+alter table public.leads drop constraint if exists leads_segment_check;
+alter table public.leads add constraint leads_segment_check
+  check (segment in ('Real Estate/PropTech','Engineering/EIA','WebGIS/SaaS','AgriTech/Climate','Remote Sensing/Photogrammetry','Environmental/Agritech'));
+
+alter table public.leads enable row level security;
+alter table public.settings enable row level security;
+
+create index if not exists leads_status_idx on public.leads(status);
+create index if not exists leads_created_at_idx on public.leads(created_at desc);
+create index if not exists leads_sent_at_idx on public.leads(sent_at desc);
+
+create table if not exists public.email_messages (
+  id uuid primary key default gen_random_uuid(),
+  lead_id uuid not null references public.leads(id) on delete cascade,
+  direction text not null check (direction in ('outbound','inbound')),
+  from_email text not null,
+  to_email text not null,
+  subject text not null,
+  body text not null,
+  message_id text,
+  in_reply_to text,
+  created_at timestamptz not null default now()
+);
+
+alter table public.email_messages enable row level security;
+create index if not exists email_messages_lead_created_idx
+  on public.email_messages(lead_id, created_at);

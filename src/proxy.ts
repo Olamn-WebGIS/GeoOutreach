@@ -1,0 +1,28 @@
+import { NextRequest, NextResponse } from "next/server";
+
+export function proxy(request: NextRequest) {
+  if (
+    request.nextUrl.pathname === "/api/webhooks/zoho"
+    || request.nextUrl.pathname === "/api/queue/send-next"
+    || request.nextUrl.pathname === "/api/discover/run-batch"
+    || request.nextUrl.pathname === "/api/followups/generate"
+  ) {
+    return NextResponse.next();
+  }
+  const username = process.env.BASIC_AUTH_USERNAME;
+  const password = process.env.BASIC_AUTH_PASSWORD;
+  if (!username || !password) return NextResponse.next();
+
+  const authorization = request.headers.get("authorization");
+  const expected = `Basic ${Buffer.from(`${username}:${password}`).toString("base64")}`;
+  if (authorization === expected) return NextResponse.next();
+
+  return new NextResponse("Authentication required", {
+    status: 401,
+    headers: { "WWW-Authenticate": 'Basic realm="GeoOutreach"' },
+  });
+}
+
+export const config = {
+  matcher: ["/((?!_next/static|_next/image|favicon.ico).*)"],
+};

@@ -71,8 +71,9 @@ export default function MessagesPage() {
     if (!viewport) return;
 
     const updateViewport = () => {
-      const keyboardOffset = Math.max(0, window.innerHeight - viewport.height - viewport.offsetTop);
-      document.documentElement.style.setProperty("--keyboard-offset", `${keyboardOffset}px`);
+      const keyboardHeight = Math.max(0, window.innerHeight - viewport.height - viewport.offsetTop);
+      document.documentElement.style.setProperty("--keyboard-height", `${keyboardHeight}px`);
+      document.documentElement.style.setProperty("--visible-height", `${viewport.height}px`);
       requestAnimationFrame(() => chatEndRef.current?.scrollIntoView({ block: "end" }));
     };
 
@@ -83,6 +84,8 @@ export default function MessagesPage() {
       viewport.removeEventListener("resize", updateViewport);
       viewport.removeEventListener("scroll", updateViewport);
       document.documentElement.style.removeProperty("--keyboard-offset");
+      document.documentElement.style.removeProperty("--keyboard-height");
+      document.documentElement.style.removeProperty("--visible-height");
     };
   }, []);
 

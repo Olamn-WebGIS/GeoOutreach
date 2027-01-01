@@ -10,7 +10,9 @@ export async function GET(request: NextRequest) {
   const region = request.nextUrl.searchParams.get("region");
   const segment = request.nextUrl.searchParams.get("segment");
   const status = request.nextUrl.searchParams.get("status");
-  let query = supabase.from("leads").select("*").order("created_at", { ascending: false });
+  const limit = Math.min(5000, Math.max(1, Number(request.nextUrl.searchParams.get("limit") || "500")));
+  const offset = Math.max(0, Number(request.nextUrl.searchParams.get("offset") || "0"));
+  let query = supabase.from("leads").select("*", { count: "exact" }).order("created_at", { ascending: false });
   if (region) query = query.eq("region_priority", region);
   if (segment) query = query.eq("segment", segment);
   if (status) {
@@ -18,9 +20,9 @@ export async function GET(request: NextRequest) {
     if (statuses.length > 1) query = query.in("status", statuses);
     else query = query.eq("status", status);
   }
-  const { data, error } = await query.limit(500);
+  const { data, error, count } = await query.range(offset, offset + limit - 1);
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });
-  return NextResponse.json({ configured: true, leads: data ?? [] });
+  return NextResponse.json({ configured: true, leads: data ?? [], total: count ?? data?.length ?? 0 });
 }
 
 export async function PATCH(request: NextRequest) {

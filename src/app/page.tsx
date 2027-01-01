@@ -19,6 +19,7 @@ export default function Home() {
   const [importText, setImportText] = useState("");
   const [importMode, setImportMode] = useState<"osm" | "google" | "import">("osm");
   const [today, setToday] = useState("");
+  const [totalLeads, setTotalLeads] = useState(0);
   const [reviewTab, setReviewTab] = useState<"details" | "conversation">("details");
   const [messages, setMessages] = useState<EmailMessage[]>([]);
   const [replyBody, setReplyBody] = useState("");
@@ -35,9 +36,12 @@ export default function Home() {
     if (region) params.set("region", region);
     if (segment) params.set("segment", segment);
     if (status) params.set("status", status);
+    params.set("limit", "500");
+    params.set("offset", "0");
     const response = await fetch(`/api/leads?${params}`);
     const result = await response.json();
     setLeads(result.leads ?? []);
+    setTotalLeads(result.total ?? result.leads?.length ?? 0);
   }, [region, segment, status]);
 
   useEffect(() => { void loadLeads(); }, [loadLeads]);
@@ -231,7 +235,7 @@ export default function Home() {
         </header>
 
         <section className="stats-grid">
-          <article className="stat-card"><span>Total leads</span><strong>{leads.length}</strong></article>
+          <article className="stat-card"><span>Total leads</span><strong>{totalLeads}</strong></article>
           <article className="stat-card"><span>Drafts awaiting review</span><strong>{drafts}</strong></article>
           <article className="stat-card"><span>Follow-ups</span><strong>{followUps}</strong></article>
           <article className="stat-card"><span>Sent today</span><strong>{sentToday} / 30</strong></article>

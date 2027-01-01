@@ -48,6 +48,7 @@ create table if not exists public.settings (
   sending_window_start text not null default '09:00',
   sending_window_end text not null default '18:00',
   default_followup_days integer not null default 4,
+  gmail_history_id text,
   constraint settings_singleton check (id = 1)
 );
 

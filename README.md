@@ -94,3 +94,13 @@ Gmail replies can be imported only for threads that GeoOutreach sent. Configure 
 - `GOOGLE_PUBSUB_AUDIENCE`
 
 The incoming webhook must match Gmail `In-Reply-To` or `References` headers against `message_id` values stored in `email_messages`. Unmatched Gmail messages are ignored.
+
+Setup steps:
+
+1. Enable Gmail API and Pub/Sub in the Google Cloud project.
+2. Create Pub/Sub topic `projects/YOUR_PROJECT/topics/gmail-outreach`.
+3. Grant Gmail publish access to `gmail-api-push@system.gserviceaccount.com`.
+4. Add a Pub/Sub push subscription to `https://YOUR_DEPLOYMENT/api/webhooks/gmail`.
+5. Set `GOOGLE_PUBSUB_AUDIENCE` to that exact webhook URL.
+6. Run `POST /api/gmail/watch` with `Authorization: Bearer CRON_SECRET` to register Gmail history watching.
+7. The `GeoOutreach Gmail Watch Renewal` GitHub workflow renews the watch daily.

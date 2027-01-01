@@ -80,6 +80,7 @@ export default function MessagesPage() {
       const keyboardHeight = Math.max(0, window.innerHeight - viewport.height - viewport.offsetTop);
       document.documentElement.style.setProperty("--keyboard-height", `${keyboardHeight}px`);
       document.documentElement.style.setProperty("--visible-height", `${viewport.height}px`);
+      document.documentElement.style.setProperty("--header-offset", "58px");
       requestAnimationFrame(() => chatEndRef.current?.scrollIntoView({ block: "end" }));
     };
 

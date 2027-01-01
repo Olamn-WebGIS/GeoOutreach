@@ -12,6 +12,9 @@ export function proxy(request: NextRequest) {
     || request.nextUrl.pathname === "/manifest.webmanifest"
     || request.nextUrl.pathname === "/sw.js"
     || request.nextUrl.pathname === "/icon.svg"
+    || request.nextUrl.pathname === "/icon-192.png"
+    || request.nextUrl.pathname === "/icon-512.png"
+    || request.nextUrl.pathname === "/apple-touch-icon.png"
   ) {
     return NextResponse.next();
   }

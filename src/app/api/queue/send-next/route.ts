@@ -30,7 +30,7 @@ export async function GET(request: NextRequest) {
   const end = settings?.sending_window_end ?? "18:00";
 
   const now = new Date();
-  const hhmm = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
+  const hhmm = `${String(now.getUTCHours()).padStart(2, "0")}:${String(now.getUTCMinutes()).padStart(2, "0")}`;
   if (hhmm < start || hhmm > end) return NextResponse.json({ skipped: "Outside sending window", at: hhmm });
 
   const { data: dueFollowUps } = await supabase

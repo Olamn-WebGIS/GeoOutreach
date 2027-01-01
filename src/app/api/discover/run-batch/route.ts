@@ -13,7 +13,10 @@ function getPresets(request: NextRequest): BatchPreset[] {
   const cities = (process.env.DISCOVERY_CITIES || "Manchester,London,Dublin")
     .split(",").map((value) => value.trim()).filter(Boolean);
   const region = request.nextUrl.searchParams.get("region") || "Europe";
-  return cities.flatMap((city) => niches.map((niche) => ({ niche, region, cityOrKeywords: city })));
+  const all = cities.flatMap((city) => niches.map((niche) => ({ niche, region, cityOrKeywords: city })));
+  const limit = Math.min(3, Math.max(1, Number(request.nextUrl.searchParams.get("limit") || "3")));
+  const offset = Math.max(0, Number(request.nextUrl.searchParams.get("offset") || "0"));
+  return all.slice(offset, offset + limit);
 }
 
 export async function POST(request: NextRequest) {
@@ -33,8 +36,6 @@ export async function POST(request: NextRequest) {
   }
   const presets = getPresets(request);
   let inserted = 0;
-  let audited = 0;
-  let needsEnrichment = 0;
   let errors = 0;
 
   for (const preset of presets) {
@@ -52,32 +53,10 @@ export async function POST(request: NextRequest) {
       }
       inserted += discovery.inserted ?? 0;
 
-      const websites = (discovery.leads ?? []).map((lead) => lead.website).filter(Boolean);
-      if (!websites.length) continue;
-      const { data: rows } = await supabase
-        .from("leads")
-        .select("id,website,email,status")
-        .in("website", websites);
-      for (const lead of rows ?? []) {
-        const auditResponse = await fetch(`${origin}/api/audit`, {
-          method: "POST",
-          headers: internalHeaders,
-          body: JSON.stringify({ leadId: lead.id }),
-          signal: AbortSignal.timeout(90000),
-        });
-        if (auditResponse.ok) {
-          const audit = await auditResponse.json() as { status?: string };
-          audited++;
-          if (audit.status === "Needs Enrichment") needsEnrichment++;
-        } else {
-          errors++;
-        }
-        await new Promise((resolve) => setTimeout(resolve, 600));
-      }
     } catch {
       errors++;
     }
   }
 
-  return NextResponse.json({ inserted, audited, needsEnrichment, errors, presetsProcessed: presets.length });
+  return NextResponse.json({ inserted, audited: 0, needsEnrichment: 0, errors, presetsProcessed: presets.length });
 }

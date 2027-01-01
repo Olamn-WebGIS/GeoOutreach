@@ -77,7 +77,7 @@ To test manually, open **Actions**, select **GeoOutreach Hourly Queue Sender**, 
 
 ## 8. Automated discovery playbook
 
-The `GeoOutreach Automated Discovery` workflow runs every 12 hours at minute 43 and calls `/api/discover/run-batch`. Configure presets with `DISCOVERY_NICHES` and `DISCOVERY_CITIES`; comma-separated values are rotated automatically. Set the sender portfolio in Settings or `PORTFOLIO_URL`; the built-in playbook defaults to `https://favour-portfolio-psi.vercel.app/`.
+The `GeoOutreach Automated Discovery` workflow runs every 12 hours at minute 43 and calls `/api/discover/run-batch?limit=3`. It processes three bounded presets per run to avoid external API and server timeouts. Configure presets with `DISCOVERY_NICHES` and `DISCOVERY_CITIES`; comma-separated values are rotated automatically. Set the sender portfolio in Settings or `PORTFOLIO_URL`; the built-in playbook defaults to `https://favour-portfolio-psi.vercel.app/`.
 
 ## 9. Follow-up workflow
 

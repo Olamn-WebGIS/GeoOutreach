@@ -29,12 +29,13 @@ jobs:
           RESPONSE_FILE="$(mktemp)"
           HTTP_STATUS="$(
             curl --silent --show-error \
+              --max-time 240 \
               --request POST \
               --header "Authorization: Bearer ${CRON_SECRET}" \
               --header "Content-Type: application/json" \
               --output "${RESPONSE_FILE}" \
               --write-out "%{http_code}" \
-              "${BASE_URL}/api/discover/run-batch"
+              "${BASE_URL}/api/discover/run-batch?limit=3"
           )"
           echo "HTTP status: ${HTTP_STATUS}"
           echo "Response body:"

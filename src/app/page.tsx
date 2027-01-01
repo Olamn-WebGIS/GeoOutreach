@@ -297,7 +297,6 @@ export default function Home() {
             {[
               ["New","New"],
               ["Pending Review","Pending Review"],
-              ["Queued","Queued (waiting to send)"],
               ["Failed","Failed"],
               ["Invalid Email","Invalid Email"],
               ["Follow Up","Follow Up"],
@@ -321,8 +320,8 @@ export default function Home() {
                   <td><span className={`status ${lead.status.toLowerCase().replace(" ", "-")}`}>{lead.status}</span></td>
                   <td>{lead.gis_audit_summary ? "Complete" : "Not run"}</td>
                   <td>
-                    {lead.status === "Queued" || lead.status === "Sent" || lead.status === "Replied" || lead.status === "Skipped" || lead.status === "Failed"
-                      ? <span className="table-muted-action">{lead.status === "Queued" ? "Queued" : "Closed"}</span>
+                    {lead.status === "Sent" || lead.status === "Replied" || lead.status === "Skipped" || lead.status === "Failed"
+                      ? <span className="table-muted-action">Closed</span>
                       : <button className="table-button" onClick={() => openLead(lead)}>Review</button>}
                   </td>
                 </tr>

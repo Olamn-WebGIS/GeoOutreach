@@ -153,7 +153,13 @@ export default function MessagesPage() {
                 <button className="mobile-back" onClick={() => setSelectedId("")} aria-label="Back to conversations">‹</button>
                 <span className="chat-avatar">{active.lead.company_name.slice(0, 1).toUpperCase()}</span>
                 <div className="chat-person">
-                  <strong>{active.lead.company_name}</strong>
+                  {active.lead.website ? (
+                    <a className="chat-company-link" href={active.lead.website} target="_blank" rel="noreferrer">
+                      <strong>{active.lead.company_name}</strong>
+                    </a>
+                  ) : (
+                    <strong>{active.lead.company_name}</strong>
+                  )}
                   <span>{[active.lead.decision_maker_name, active.lead.decision_maker_title].filter(Boolean).join(" · ") || "Decision maker not identified"}</span>
                   <small>{active.lead.email || "Recipient email not set"}</small>
                 </div>

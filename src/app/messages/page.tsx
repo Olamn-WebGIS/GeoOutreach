@@ -66,6 +66,26 @@ export default function MessagesPage() {
     chatEndRef.current?.scrollIntoView({ block: "end" });
   }, [active?.messages.length, selectedId]);
 
+  useEffect(() => {
+    const viewport = window.visualViewport;
+    if (!viewport) return;
+
+    const updateViewport = () => {
+      const keyboardOffset = Math.max(0, window.innerHeight - viewport.height - viewport.offsetTop);
+      document.documentElement.style.setProperty("--keyboard-offset", `${keyboardOffset}px`);
+      requestAnimationFrame(() => chatEndRef.current?.scrollIntoView({ block: "end" }));
+    };
+
+    updateViewport();
+    viewport.addEventListener("resize", updateViewport);
+    viewport.addEventListener("scroll", updateViewport);
+    return () => {
+      viewport.removeEventListener("resize", updateViewport);
+      viewport.removeEventListener("scroll", updateViewport);
+      document.documentElement.style.removeProperty("--keyboard-offset");
+    };
+  }, []);
+
   async function sendReply() {
     if (!active || !replyBody.trim() || sending) return;
     setSending(true);

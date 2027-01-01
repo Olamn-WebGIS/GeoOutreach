@@ -77,11 +77,11 @@ where daily_limit <= 20 or hourly_limit <= 10;
 insert into public.settings (id) values (1)
 on conflict (id) do nothing;
 
+update public.leads set status = 'Pending Review' where status in ('Queued','Approved','queued','approved');
+
 alter table public.leads drop constraint if exists leads_status_check;
 alter table public.leads add constraint leads_status_check
   check (status in ('New','Draft Ready','Pending Review','Draft','Failed','Follow Up','Sent','Replied','Skipped','Needs Enrichment','Invalid Email','needs_enrichment','invalid_email','pending_review','draft','failed','Failed','follow_up','Follow Up'));
-
-update public.leads set status = 'Pending Review' where status in ('Queued','Approved');
 
 alter table public.leads drop constraint if exists leads_segment_check;
 alter table public.leads add constraint leads_segment_check

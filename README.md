@@ -39,8 +39,8 @@ The app builds without credentials. Discovery, audits, settings persistence, and
 1. Discover firms with Google Places or import CSV/JSON.
 2. Open a lead and run the mini GIS audit.
 3. Review and edit the recipient, subject, body, and notes.
-4. Save Draft, Skip, or approve with **Approve & Queue**.
-5. The hourly cron sends only manually queued leads under the configured interval and daily limit.
+4. Save Draft, Skip, or approve with **Approve & Send**.
+5. Approved emails send immediately, subject to the configured hourly and daily limits.
 
 CSV headers may include `company_name`, `website`, `country`, `city`, `email`, `latitude`, and `longitude`. JSON must be an array with the same field names.
 
@@ -49,10 +49,10 @@ CSV headers may include `company_name`, `website`, `country`, `city`, `email`, `
 1. Import the repository in Vercel.
 2. Add the variables from `.env.example`.
 3. Deploy.
-4. Use GitHub Actions rather than Vercel Cron for the hourly queue sender.
-5. Configure the `CRON_SECRET` value in Vercel and GitHub.
+4. Email approval sends immediately through Gmail SMTP.
+5. Configure the Gmail App Password and sending limits in Vercel environment variables and Settings.
 
-The sender always caps the daily limit at 20. Vercel Cron has been removed so Hobby deployments are not subject to paid/hourly cron limits.
+The sender enforces the configured daily and hourly limits. No queue cron or Vercel cron is required.
 
 ## 6. Zoho two-way email threading
 
@@ -63,17 +63,6 @@ https://your-domain.com/api/webhooks/zoho
 ```
 
 The webhook route is public and intentionally exempt from dashboard Basic Auth. It accepts JSON with fields such as `fromAddress`, `from_email`, `subject`, `body`, `text`, `htmlBody`, `messageId`, and `in_reply_to`. Matching replies update the matching lead to `Replied`.
-
-## 7. GitHub Actions hourly sender
-
-Add these repository secrets under **GitHub → Settings → Secrets and variables → Actions**:
-
-- `GEOOUTREACH_URL`: the deployed site URL, for example `https://geooutreach.vercel.app`
-- `CRON_SECRET`: the exact same secret configured in the Vercel environment variables
-
-The **GeoOutreach Hourly Queue Sender** workflow runs at minute `17` of every hour in UTC and calls `POST /api/queue/send-next` with `Authorization: Bearer <CRON_SECRET>`.
-
-To test manually, open **Actions**, select **GeoOutreach Hourly Queue Sender**, click **Run workflow**, and choose the repository branch. The workflow prints the HTTP status and response body and fails if the endpoint returns a non-2xx status.
 
 ## 8. Automated discovery playbook
 

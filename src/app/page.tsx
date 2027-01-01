@@ -162,7 +162,7 @@ export default function Home() {
     setActionError("");
     setBusy(
       action === "approve" || action === "approve_followup"
-        ? "Validating and queuing..."
+        ? "Validating and sending..."
         : action === "generate_followup"
           ? "Generating follow-up..."
           : "Saving...",
@@ -191,7 +191,7 @@ export default function Home() {
         setNotice(
           action === "approve" || action === "approve_followup"
             ? action === "approve"
-              ? "Email sent immediately. No queue used."
+              ? "Email sent immediately."
               : "Follow-up sent immediately."
             : action === "skip"
               ? "Lead disqualified."
@@ -214,7 +214,7 @@ export default function Home() {
 
   const sentToday = leads.filter((lead) => lead.status === "Sent" && lead.sent_at?.slice(0, 10) === today).length;
   const drafts = leads.filter((lead) => lead.status === "Pending Review").length;
-  const queued = leads.filter((lead) => lead.status === "Follow Up").length;
+  const followUps = leads.filter((lead) => lead.status === "Follow Up").length;
 
   return (
     <main className="app-shell">
@@ -233,7 +233,7 @@ export default function Home() {
         <section className="stats-grid">
           <article className="stat-card"><span>Total leads</span><strong>{leads.length}</strong></article>
           <article className="stat-card"><span>Drafts awaiting review</span><strong>{drafts}</strong></article>
-          <article className="stat-card"><span>Follow-ups</span><strong>{queued}</strong></article>
+          <article className="stat-card"><span>Follow-ups</span><strong>{followUps}</strong></article>
           <article className="stat-card"><span>Sent today</span><strong>{sentToday} / 30</strong></article>
         </section>
 
@@ -339,7 +339,7 @@ export default function Home() {
         <div className="modal-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget) setSelected(null); }}>
           <aside className="review-panel">
             <div className="review-header">
-              <div><p className="eyebrow">Review queue</p><h2>{draft.company_name}</h2></div>
+              <div><p className="eyebrow">Lead review</p><h2>{draft.company_name}</h2></div>
               <button className="icon-button" aria-label="Close" onClick={() => setSelected(null)}>×</button>
             </div>
             <div className="review-tabs" role="tablist">

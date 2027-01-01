@@ -80,6 +80,18 @@ export async function POST(request: NextRequest) {
       }
     }
 
+    if (messageIds.size === 0) {
+      const recent = await gmail.users.messages.list({
+        userId: "me",
+        labelIds: ["INBOX"],
+        q: "newer_than:1h",
+        maxResults: 100,
+      });
+      for (const message of recent.data.messages ?? []) {
+        if (message.id) messageIds.add(message.id);
+      }
+    }
+
     const { data: outboundMessages } = await supabase
       .from("email_messages")
       .select("lead_id,message_id")

@@ -196,11 +196,29 @@ export async function POST(request: NextRequest) {
   }
 
   const filters = nicheFilters(niche);
+  const countryBoundingBox = geocoded.boundingbox
+    ?.map((value) => Number(value))
+    .every((value) => Number.isFinite(value))
+    ? geocoded.boundingbox
+    : null;
   const overpassFilters = filters.map((filter) => {
     const [key, value] = filter.split("=");
-    return value ? `nwr(around:25000,${lat},${lon})["${key}"="${value}"];` : `nwr(around:25000,${lat},${lon})["${key}"];`;
+    if (countryBoundingBox) {
+      const [south, north, west, east] = [
+        Number(countryBoundingBox[0]),
+        Number(countryBoundingBox[1]),
+        Number(countryBoundingBox[2]),
+        Number(countryBoundingBox[3]),
+      ];
+      return value
+        ? `nwr(${south},${west},${north},${east})["${key}"="${value}"];`
+        : `nwr(${south},${west},${north},${east})["${key}"];`;
+    }
+    return value
+      ? `nwr(around:50000,${lat},${lon})["${key}"="${value}"];`
+      : `nwr(around:50000,${lat},${lon})["${key}"];`;
   }).join("");
-  const query = `[out:json][timeout:25];(${overpassFilters});out center tags 100;`;
+  const query = `[out:json][timeout:25];${overpassFilters}out center tags 100;`;
   const overpass = await queryOverpass(query);
   if (overpass.status === 503) {
     return NextResponse.json({

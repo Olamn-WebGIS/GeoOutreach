@@ -363,9 +363,30 @@ td small { display: block; color: var(--muted); margin-top: 3px; }
   tbody { display: grid; gap: 8px; padding: 8px; background: #f7f9f8; }
   tbody tr { border: 1px solid var(--line); border-radius: 9px; background: white; padding: 10px; }
   td { border: 0; padding: 5px 4px; }
-  td:nth-child(2), td:nth-child(3), td:nth-child(4), td:nth-child(5) { display: inline-block; width: auto; margin-right: 8px; }
+  tbody tr {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 8px;
+  }
+  td:nth-child(1), td:nth-child(6) {
+    grid-column: 1 / -1;
+  }
+  td:nth-child(2), td:nth-child(3), td:nth-child(4), td:nth-child(5) {
+    display: block;
+    width: 100%;
+    margin: 0;
+  }
+  td:nth-child(2)::before { content: "Region  "; color: var(--muted); font-size: 10px; }
+  td:nth-child(3)::before { content: "Segment  "; color: var(--muted); font-size: 10px; }
+  td:nth-child(4)::before { content: "Status  "; color: var(--muted); font-size: 10px; }
+  td:nth-child(5)::before { content: "Audit  "; color: var(--muted); font-size: 10px; }
   td:nth-child(6) { padding-top: 8px; }
-  td:nth-child(6) .table-button { width: 100%; }
+  td:nth-child(6) .table-button,
+  td:nth-child(6) .table-muted-action {
+    width: 100%;
+    display: block;
+    text-align: center;
+  }
   .review-panel { width: 100%; max-width: 100%; padding: 18px 16px 24px; }
   .review-header h2 { font-size: 19px; }
   .review-tabs { margin-left: -16px; margin-right: -16px; padding: 0 16px; }
@@ -393,13 +414,13 @@ td small { display: block; color: var(--muted); margin-top: 3px; }
   .chat-person span { max-width: 160px; }
   .chat-person small { max-width: 160px; }
   .chat-actions { display: none; }
-  .chat-scroll { padding: 12px 10px 92px; }
+  .chat-scroll { padding: 12px 10px 16px; }
   .chat-bubble { max-width: 86%; }
   .chat-composer {
-    position: fixed;
+    position: sticky;
     left: 0;
     right: 0;
-    bottom: var(--keyboard-height, 0px);
+    bottom: 0;
     z-index: 20;
     grid-template-columns: minmax(0,1fr) 64px;
     padding: 8px 8px calc(8px + env(safe-area-inset-bottom));

@@ -6,7 +6,7 @@ export type LeadSegment =
   | "AgriTech/Climate"
   | "Remote Sensing/Photogrammetry"
   | "Environmental/Agritech";
-export type LeadStatus = "New" | "Pending Review" | "Draft" | "Queued" | "Failed" | "Follow Up" | "Sent" | "Replied" | "Skipped" | "Needs Enrichment";
+export type LeadStatus = "New" | "Pending Review" | "Draft" | "Queued" | "Failed" | "Follow Up" | "Sent" | "Replied" | "Skipped" | "Needs Enrichment" | "Invalid Email";
 
 export interface Lead {
   id: string;
@@ -31,6 +31,9 @@ export interface Lead {
   scheduled_for: string | null;
   sent_at: string | null;
   notes: string | null;
+  email_status: "pending" | "valid" | "invalid" | "catch_all" | "unknown";
+  email_verification_reason: string | null;
+  email_verified_at: string | null;
   follow_up_at: string | null;
   follow_up_subject: string | null;
   follow_up_body: string | null;
@@ -45,6 +48,7 @@ export interface Settings {
   sender_email: string;
   portfolio_url: string;
   daily_limit: number;
+  hourly_limit: number;
   interval_minutes: number;
   sending_window_start: string;
   sending_window_end: string;

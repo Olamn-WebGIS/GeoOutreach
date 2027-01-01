@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { getSupabaseAdmin } from "@/lib/supabase";
 import { isPrivateFirm, normalizeDomain } from "@/lib/private-firm";
 import { LeadSegment, RegionPriority } from "@/types/lead";
+import { verifyEmailBasic } from "@/lib/verifyEmail";
 
 interface NominatimResult {
   lat: string;
@@ -19,6 +20,23 @@ interface OsmElement {
   center?: { lat: number; lon: number };
   tags?: Record<string, string>;
 }
+
+interface VerifiedCandidate {
+  company_name: string;
+  website: string;
+  phone: string | null;
+  email: string | null;
+  country: string;
+  city: string;
+  latitude: number;
+  longitude: number;
+  region_priority: RegionPriority;
+  segment: LeadSegment;
+  status: string;
+  email_status: "pending" | "valid" | "invalid";
+  email_verification_reason: string;
+  email_verified_at: string | null;
+};
 
 const geocodeCache = new Map<string, NominatimResult | null>();
 let lastNominatimRequest = 0;
@@ -238,7 +256,22 @@ export async function POST(request: NextRequest) {
     .in("website", unique.map((row) => row.website));
   const existingRows = existing ?? [];
   const existingDomains = new Set((existing ?? []).map((row) => normalizeDomain(row.website)));
-  const newRows = unique
+  const verifiedUnique: VerifiedCandidate[] = [];
+  for (const row of unique) {
+    if (!row.email) {
+      verifiedUnique.push({ ...row, email_status: "pending", email_verification_reason: "email_not_found", email_verified_at: null });
+      continue;
+    }
+    const verification = await verifyEmailBasic(row.email);
+    verifiedUnique.push({
+      ...row,
+      email_status: verification.status,
+      email_verification_reason: verification.reason,
+      email_verified_at: new Date().toISOString(),
+      status: verification.status === "invalid" ? "Invalid Email" : row.status,
+    });
+  }
+  const newRows = verifiedUnique
     .filter((row) => !existingDomains.has(normalizeDomain(row.website)))
     .map((row) => ({
       company_name: row.company_name,
@@ -251,6 +284,9 @@ export async function POST(request: NextRequest) {
       segment: row.segment,
       status: row.status,
       email: row.email,
+      email_status: row.email_status,
+      email_verification_reason: row.email_verification_reason,
+      email_verified_at: row.email_verified_at,
     }));
 
   let savedRows: Array<{ id: string; website: string }> = [];

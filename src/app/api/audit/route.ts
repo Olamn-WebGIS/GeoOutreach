@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { getSupabaseAdmin } from "@/lib/supabase";
 import { fetchWebsiteEvidence, isLikelyPublicEmail, runOverpassAudit } from "@/lib/audit";
 import { containsOutreachPlaceholder, outreachPlaybook } from "@/config/outreach-playbook";
+import { verifyEmail } from "@/lib/verifyEmail";
 
 export async function POST(request: NextRequest) {
   const supabase = getSupabaseAdmin();
@@ -178,6 +179,13 @@ Adeoye Favour Olamilekan — Remote Sensing, GIS & WebGIS Developer`;
   const recipientEmail = lead.email && isLikelyPublicEmail(lead.email)
     ? lead.email
     : evidence.emails.find(isLikelyPublicEmail) || null;
+  let emailVerification = {
+    status: (lead.email_status || "pending") as "pending" | "valid" | "invalid" | "catch_all" | "unknown",
+    reason: lead.email_verification_reason || "",
+  };
+  if (recipientEmail && !lead.email_verified_at) {
+    emailVerification = await verifyEmail(recipientEmail);
+  }
   const update = {
     trigger_signal: ai.trigger_signal,
     spatial_bottleneck: ai.spatial_bottleneck,
@@ -187,7 +195,14 @@ Adeoye Favour Olamilekan — Remote Sensing, GIS & WebGIS Developer`;
     email_body: cleanBody,
     decision_maker_name: lead.decision_maker_name || evidence.decisionMakerNames[0] || null,
     email: recipientEmail,
-    status: recipientEmail ? "Pending Review" : "Needs Enrichment",
+    email_status: emailVerification.status,
+    email_verification_reason: emailVerification.reason,
+    email_verified_at: recipientEmail && !lead.email_verified_at ? new Date().toISOString() : lead.email_verified_at,
+    status: !recipientEmail
+      ? "Needs Enrichment"
+      : emailVerification.status === "invalid"
+        ? "Invalid Email"
+        : "Pending Review",
   };
   const { error: updateError } = await supabase.from("leads").update(update).eq("id", leadId);
   if (updateError) return NextResponse.json({ error: updateError.message }, { status: 500 });

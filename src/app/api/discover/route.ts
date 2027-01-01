@@ -3,6 +3,7 @@ import Papa from "papaparse";
 import { getSupabaseAdmin } from "@/lib/supabase";
 import { isPrivateFirm, normalizeDomain } from "@/lib/private-firm";
 import { LeadSegment, RegionPriority } from "@/types/lead";
+import { verifyEmailBasic } from "@/lib/verifyEmail";
 
 interface GooglePlace {
   displayName?: { text?: string };
@@ -10,6 +11,22 @@ interface GooglePlace {
   formattedAddress?: string;
   location?: { latitude?: number; longitude?: number };
   types?: string[];
+}
+
+interface ImportedLeadRow {
+  company_name: string;
+  website: string;
+  country: string;
+  region_priority: RegionPriority;
+  city: string | null;
+  latitude: number | null;
+  longitude: number | null;
+  segment: LeadSegment;
+  status: string;
+  email: string | null;
+  email_status: "pending" | "valid" | "invalid";
+  email_verification_reason: string;
+  email_verified_at: string | null;
 }
 
 function inferRegion(country: string): RegionPriority {
@@ -113,7 +130,22 @@ export async function POST(request: NextRequest) {
   const { data: existing } = await supabase.from("leads").select("id,website").in("website", uniqueRows.map((row) => row.website));
   const existingRows = existing ?? [];
   const existingDomains = new Set((existing ?? []).map((row) => normalizeDomain(row.website)));
-  const newRows = uniqueRows.filter((row) => !existingDomains.has(normalizeDomain(row.website)));
+  const newRows: ImportedLeadRow[] = [];
+  for (const row of uniqueRows.filter((item) => !existingDomains.has(normalizeDomain(item.website)))) {
+    if (!row.email) {
+      newRows.push({ ...row, region_priority: row.region_priority as RegionPriority, email_status: "pending", email_verification_reason: "email_not_found", email_verified_at: null });
+      continue;
+    }
+    const verification = await verifyEmailBasic(row.email);
+    newRows.push({
+      ...row,
+      region_priority: row.region_priority as RegionPriority,
+      email_status: verification.status,
+      email_verification_reason: verification.reason,
+      email_verified_at: new Date().toISOString(),
+      status: verification.status === "invalid" ? "Invalid Email" : row.status,
+    });
+  }
   let savedRows: Array<{ id: string; website: string }> = [];
   if (newRows.length) {
     const { data, error } = await supabase

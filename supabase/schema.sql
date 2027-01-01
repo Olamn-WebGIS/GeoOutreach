@@ -29,6 +29,9 @@ create table if not exists public.leads (
   scheduled_for timestamptz,
   sent_at timestamptz,
   notes text,
+  email_status text not null default 'pending' check (email_status in ('pending','valid','invalid','catch_all','unknown')),
+  email_verification_reason text,
+  email_verified_at timestamptz,
   created_at timestamptz not null default now()
 );
 
@@ -37,13 +40,20 @@ alter table public.leads add column if not exists follow_up_subject text;
 alter table public.leads add column if not exists follow_up_body text;
 alter table public.leads add column if not exists follow_up_status text;
 alter table public.leads add column if not exists follow_up_sent_at timestamptz;
+alter table public.leads add column if not exists email_status text not null default 'pending';
+alter table public.leads add column if not exists email_verification_reason text;
+alter table public.leads add column if not exists email_verified_at timestamptz;
+alter table public.leads drop constraint if exists leads_email_status_check;
+alter table public.leads add constraint leads_email_status_check
+  check (email_status in ('pending','valid','invalid','catch_all','unknown'));
 
 create table if not exists public.settings (
   id integer primary key default 1,
   sender_name text not null default 'Adeoye Favour Olamilekan',
   sender_email text not null default '',
   portfolio_url text not null default 'https://favour-portfolio-psi.vercel.app/',
-  daily_limit integer not null default 20,
+  daily_limit integer not null default 30,
+  hourly_limit integer not null default 3,
   interval_minutes integer not null default 60,
   sending_window_start text not null default '09:00',
   sending_window_end text not null default '18:00',
@@ -52,12 +62,24 @@ create table if not exists public.settings (
   constraint settings_singleton check (id = 1)
 );
 
+alter table public.settings add column if not exists hourly_limit integer not null default 3;
+alter table public.settings alter column daily_limit set default 30;
+alter table public.settings alter column hourly_limit set default 3;
+update public.settings
+set daily_limit = 30,
+    hourly_limit = 3
+where daily_limit > 30 or hourly_limit > 3;
+update public.settings
+set daily_limit = 500,
+    hourly_limit = 50
+where daily_limit <= 20 or hourly_limit <= 10;
+
 insert into public.settings (id) values (1)
 on conflict (id) do nothing;
 
 alter table public.leads drop constraint if exists leads_status_check;
 alter table public.leads add constraint leads_status_check
-  check (status in ('New','Draft Ready','Pending Review','Draft','Queued','Failed','Follow Up','Sent','Replied','Skipped','Needs Enrichment','needs_enrichment','pending_review','draft','failed','Failed','follow_up','Follow Up'));
+  check (status in ('New','Draft Ready','Pending Review','Draft','Queued','Failed','Follow Up','Sent','Replied','Skipped','Needs Enrichment','Invalid Email','needs_enrichment','invalid_email','pending_review','draft','failed','Failed','follow_up','Follow Up'));
 
 update public.leads set status = 'Queued' where status = 'Approved';
 

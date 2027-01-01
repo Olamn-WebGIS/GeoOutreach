@@ -2,9 +2,9 @@ import { NextRequest, NextResponse } from "next/server";
 
 export function proxy(request: NextRequest) {
   if (
-    request.nextUrl.pathname === "/api/webhooks/zoho"
-    || request.nextUrl.pathname === "/api/queue/send-next"
-    || request.nextUrl.pathname === "/api/queue/status"
+    request.nextUrl.pathname === "/login"
+    || request.nextUrl.pathname === "/api/auth/login"
+    || request.nextUrl.pathname === "/api/webhooks/zoho"
     || request.nextUrl.pathname === "/api/webhooks/gmail"
     || request.nextUrl.pathname === "/api/gmail/watch"
     || request.nextUrl.pathname === "/api/discover/run-batch"
@@ -24,12 +24,14 @@ export function proxy(request: NextRequest) {
 
   const authorization = request.headers.get("authorization");
   const expected = `Basic ${Buffer.from(`${username}:${password}`).toString("base64")}`;
+  const session = request.cookies.get("geooutreach_session")?.value;
+  if (session === Buffer.from(`${username}:${password}`).toString("base64")) return NextResponse.next();
   if (authorization === expected) return NextResponse.next();
 
-  return new NextResponse("Authentication required", {
-    status: 401,
-    headers: { "WWW-Authenticate": 'Basic realm="GeoOutreach"' },
-  });
+  if (request.nextUrl.pathname.startsWith("/api/")) {
+    return NextResponse.json({ error: "Authentication required" }, { status: 401 });
+  }
+  return NextResponse.redirect(new URL("/login", request.url));
 }
 
 export const config = {

@@ -28,7 +28,7 @@ export default function MessagesPage() {
   const [conversations, setConversations] = useState<Conversation[]>([]);
   const [selectedId, setSelectedId] = useState("");
   const [search, setSearch] = useState("");
-  const [filter, setFilter] = useState<"All" | "Replied" | "Sent">("All");
+  const [filter, setFilter] = useState<"All" | "Replied" | "Sent" | "Follow-ups">("All");
   const [replyBody, setReplyBody] = useState("");
   const [sending, setSending] = useState(false);
   const [loading, setLoading] = useState(true);
@@ -55,7 +55,13 @@ export default function MessagesPage() {
   useEffect(() => { void loadConversations(); }, []);
 
   const filtered = useMemo(() => conversations.filter((conversation) => {
-    const matchesFilter = filter === "All" || conversation.lead.status === filter;
+    const dueFollowUp = Boolean(
+      conversation.lead.follow_up_at
+      && new Date(conversation.lead.follow_up_at).getTime() <= Date.now()
+      && conversation.lead.follow_up_status !== "Sent"
+    );
+    const matchesFilter = filter === "All"
+      || (filter === "Follow-ups" ? dueFollowUp : conversation.lead.status === filter);
     const haystack = `${conversation.lead.company_name} ${conversation.lead.decision_maker_name ?? ""} ${conversation.lead.email ?? ""}`.toLowerCase();
     return matchesFilter && haystack.includes(search.trim().toLowerCase());
   }), [conversations, filter, search]);
@@ -93,13 +99,37 @@ export default function MessagesPage() {
     if (!active || !replyBody.trim() || sending) return;
     setSending(true);
     try {
-      const response = await fetch("/api/replies/send", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ leadId: active.lead.id, body: replyBody }),
-      });
+      const isFollowUp = Boolean(
+        active.lead.follow_up_status !== "Sent"
+        && active.lead.follow_up_body
+        && replyBody.trim() === active.lead.follow_up_body.trim()
+      );
+      const response = isFollowUp
+        ? await fetch("/api/leads", {
+            method: "PATCH",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              id: active.lead.id,
+              action: "approve_followup",
+              fields: {
+                follow_up_subject: active.lead.follow_up_subject,
+                follow_up_body: replyBody,
+              },
+            }),
+          })
+        : await fetch("/api/replies/send", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ leadId: active.lead.id, body: replyBody }),
+          });
       const result = await response.json();
       if (!response.ok) throw new Error(result.error ?? "Reply could not be sent.");
+      if (isFollowUp) {
+        await loadConversations(active.lead.id);
+        setReplyBody("");
+        setSending(false);
+        return;
+      }
       const messages = (result.messages ?? []) as EmailMessage[];
       setConversations((current) => current.map((conversation) =>
         conversation.lead.id === active.lead.id
@@ -110,6 +140,27 @@ export default function MessagesPage() {
       requestAnimationFrame(() => chatEndRef.current?.scrollIntoView({ block: "end" }));
     } catch (error) {
       alert(error instanceof Error ? error.message : "Reply could not be sent.");
+    } finally {
+      setSending(false);
+    }
+
+  }
+
+  async function loadFollowUp() {
+    if (!active) return;
+    setSending(true);
+    try {
+      const response = await fetch("/api/leads", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id: active.lead.id, action: "generate_followup", fields: {} }),
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "Could not load follow-up.");
+      setReplyBody(String(result.body || ""));
+      await loadConversations(active.lead.id);
+    } catch (error) {
+      alert(error instanceof Error ? error.message : "Could not load follow-up.");
     } finally {
       setSending(false);
     }
@@ -130,7 +181,7 @@ export default function MessagesPage() {
               <input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search conversations" aria-label="Search conversations" />
             </label>
             <div className="conversation-pills" aria-label="Filter conversations">
-              {(["All", "Replied", "Sent"] as const).map((item) => (
+              {(["All", "Replied", "Sent", "Follow-ups"] as const).map((item) => (
                 <button key={item} className={filter === item ? "active" : ""} onClick={() => setFilter(item)}>{item}</button>
               ))}
             </div>
@@ -141,10 +192,15 @@ export default function MessagesPage() {
             ) : filtered.length ? filtered.map((conversation) => {
               const latest = conversation.latestMessage;
               const preview = latest?.body || "No email messages yet";
+              const dueFollowUp = Boolean(
+                conversation.lead.follow_up_at
+                && new Date(conversation.lead.follow_up_at).getTime() <= Date.now()
+                && conversation.lead.follow_up_status !== "Sent"
+              );
               return (
                 <button
                   key={conversation.lead.id}
-                  className={`conversation-row ${active?.lead.id === conversation.lead.id ? "selected" : ""}`}
+                  className={`conversation-row ${active?.lead.id === conversation.lead.id ? "selected" : ""} ${dueFollowUp ? "follow-up-due" : ""}`}
                   onClick={() => setSelectedId(conversation.lead.id)}
                 >
                   <span className="conversation-avatar">{conversation.lead.company_name.slice(0, 1).toUpperCase()}</span>
@@ -188,6 +244,14 @@ export default function MessagesPage() {
                 </div>
                 <div className="chat-actions">
                   {active.lead.website && <a className="secondary-button" href={active.lead.website} target="_blank" rel="noreferrer">Website</a>}
+                  {active.lead.follow_up_at
+                    && new Date(active.lead.follow_up_at).getTime() <= Date.now()
+                    && active.lead.follow_up_status !== "Sent"
+                    && (
+                      <button className="primary-button" onClick={loadFollowUp} disabled={sending}>
+                        {active.lead.follow_up_body ? "Refresh follow-up" : "Load follow-up"}
+                      </button>
+                    )}
                 </div>
               </header>
 
@@ -231,7 +295,13 @@ export default function MessagesPage() {
                   aria-label="Reply message"
                 />
                 <button className="send-button" onClick={sendReply} disabled={!replyBody.trim() || sending}>
-                  {sending ? "Sending..." : "Send"}
+                  {sending
+                    ? "Sending..."
+                    : active.lead.follow_up_status !== "Sent"
+                      && active.lead.follow_up_body
+                      && replyBody.trim() === active.lead.follow_up_body.trim()
+                        ? "Send follow-up"
+                        : "Send"}
                 </button>
               </div>
             </>

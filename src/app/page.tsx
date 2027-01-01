@@ -22,6 +22,7 @@ export default function Home() {
   const [reviewTab, setReviewTab] = useState<"details" | "conversation">("details");
   const [messages, setMessages] = useState<EmailMessage[]>([]);
   const [replyBody, setReplyBody] = useState("");
+  const [sendPaused, setSendPaused] = useState(false);
   const [actionError, setActionError] = useState("");
   const followUpAvailable = Boolean(
     draft?.follow_up_at
@@ -174,7 +175,10 @@ export default function Home() {
         body: JSON.stringify({ id: draft.id, action, fields: draft }),
       });
       const result = await response.json();
-      if (!response.ok) throw new Error(result.error ?? "Action failed.");
+      if (!response.ok) {
+        if (response.status === 429) setSendPaused(true);
+        throw new Error(result.error ?? "Action failed.");
+      }
       if (action === "generate_followup") {
         setDraft((current) => current ? {
           ...current,
@@ -186,7 +190,9 @@ export default function Home() {
       } else {
         setNotice(
           action === "approve" || action === "approve_followup"
-            ? "Approved and queued directly. It was not sent."
+            ? action === "approve"
+              ? "Email sent immediately. No queue used."
+              : "Follow-up sent immediately."
             : action === "skip"
               ? "Lead disqualified."
               : "Draft saved.",
@@ -208,7 +214,7 @@ export default function Home() {
 
   const sentToday = leads.filter((lead) => lead.status === "Sent" && lead.sent_at?.slice(0, 10) === today).length;
   const drafts = leads.filter((lead) => lead.status === "Pending Review").length;
-  const queued = leads.filter((lead) => lead.status === "Queued").length;
+  const queued = leads.filter((lead) => lead.status === "Follow Up").length;
 
   return (
     <main className="app-shell">
@@ -227,8 +233,8 @@ export default function Home() {
         <section className="stats-grid">
           <article className="stat-card"><span>Total leads</span><strong>{leads.length}</strong></article>
           <article className="stat-card"><span>Drafts awaiting review</span><strong>{drafts}</strong></article>
-          <article className="stat-card"><span>Queued for sending</span><strong>{queued}</strong></article>
-          <article className="stat-card"><span>Sent today</span><strong>{sentToday} / 20</strong></article>
+          <article className="stat-card"><span>Follow-ups</span><strong>{queued}</strong></article>
+          <article className="stat-card"><span>Sent today</span><strong>{sentToday} / 30</strong></article>
         </section>
 
         <section className="discovery-panel">
@@ -293,6 +299,7 @@ export default function Home() {
               ["Pending Review","Pending Review"],
               ["Queued","Queued (waiting to send)"],
               ["Failed","Failed"],
+              ["Invalid Email","Invalid Email"],
               ["Follow Up","Follow Up"],
               ["Sent","Sent"],
               ["Replied","Replied"],
@@ -370,7 +377,7 @@ export default function Home() {
                         </label>
                         <div className="follow-up-actions">
                           <button className="secondary-button" onClick={() => leadAction("generate_followup")} disabled={Boolean(busy)}>Generate Follow-up</button>
-                          <button className="primary-button" onClick={() => leadAction("approve_followup")} disabled={Boolean(busy) || !draft.follow_up_body}>Approve Follow-up</button>
+                          <button className="primary-button" onClick={() => leadAction("approve_followup")} disabled={Boolean(busy) || !draft.follow_up_body || sendPaused}>{sendPaused ? "Sending paused" : "Approve & Send Follow-up"}</button>
                         </div>
                       </>
                     )}
@@ -379,7 +386,7 @@ export default function Home() {
                 <div className="review-actions">
                   {actionError && <div className="action-error" role="alert">{actionError}</div>}
                   <button className="danger-button" onClick={() => leadAction("skip")} disabled={Boolean(busy)}>Skip / Disqualify</button>
-                  <div><button className="secondary-button" onClick={() => leadAction("save")} disabled={Boolean(busy)}>Save Draft</button><button className="primary-button" onClick={() => leadAction("approve")} disabled={Boolean(busy)}>Approve & Queue</button></div>
+                  <div><button className="secondary-button" onClick={() => leadAction("save")} disabled={Boolean(busy)}>Save Draft</button><button className="primary-button" onClick={() => leadAction("approve")} disabled={Boolean(busy) || sendPaused}>{sendPaused ? "Sending paused" : "Approve & Send"}</button></div>
                 </div>
               </>
             ) : (

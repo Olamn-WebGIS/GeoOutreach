@@ -9,8 +9,8 @@ export async function GET(request: NextRequest) {
   if (!leadId) {
     const { data: leads, error: leadsError } = await supabase
       .from("leads")
-      .select("id,company_name,decision_maker_name,decision_maker_title,email,website,status,created_at")
-      .in("status", ["Sent", "Replied"])
+      .select("id,company_name,decision_maker_name,decision_maker_title,email,website,status,created_at,follow_up_at,follow_up_subject,follow_up_body,follow_up_status,follow_up_sent_at")
+      .in("status", ["Sent", "Replied", "Follow Up"])
       .order("created_at", { ascending: false });
     if (leadsError) return NextResponse.json({ error: leadsError.message }, { status: 500 });
 

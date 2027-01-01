@@ -24,6 +24,11 @@ button, input, select, textarea { font: inherit; color: inherit; }
 button { cursor: pointer; }
 a { color: inherit; }
 .app-shell { display: grid; grid-template-columns: 230px minmax(0, 1fr); min-height: 100vh; }
+.login-page { min-height: 100vh; display: grid; place-items: center; padding: 20px; background: var(--canvas); }
+.login-card { width: min(390px, 100%); display: grid; gap: 14px; border: 1px solid var(--line); border-radius: 14px; background: white; padding: 28px; box-shadow: 0 18px 50px rgba(23,33,27,.10); }
+.login-card h1 { margin: 0 0 4px; }
+.login-card label { display: grid; gap: 7px; color: var(--muted); font-size: 12px; font-weight: 700; }
+.login-error { border: 1px solid #eccbc6; border-radius: 7px; background: #fff7f6; color: var(--red); padding: 9px 10px; font-size: 12px; }
 .mobile-header { display: none; }
 .sidebar { background: #183426; color: #eef5f0; padding: 28px 20px; display: flex; flex-direction: column; }
 .brand { font-size: 20px; font-weight: 800; letter-spacing: -0.4px; margin-bottom: 34px; }
@@ -110,6 +115,7 @@ td small { display: block; color: var(--muted); margin-top: 3px; }
 .status.replied { background: #eee9f7; color: #654c87; }
 .status.skipped { background: #f2eeee; color: #8a6662; }
 .status.needs-enrichment { background: #fdebe5; color: #9a4b35; }
+.status.invalid-email { background: #fde0dd; color: #9d3329; }
 .status.follow-up { background: #e9edf8; color: #55639a; }
 .table-muted-action { color: var(--muted); font-size: 11px; font-weight: 700; }
 .empty { padding: 44px; text-align: center; color: var(--muted); }
@@ -187,6 +193,7 @@ td small { display: block; color: var(--muted); margin-top: 3px; }
 .conversation-row { width: 100%; min-height: 78px; display: flex; gap: 10px; align-items: center; border: 0; border-bottom: 1px solid #edf1ee; background: transparent; text-align: left; padding: 10px 12px; }
 .conversation-row:hover { background: #f4f7f5; }
 .conversation-row.selected { background: #eaf2ed; border-left: 3px solid var(--green); padding-left: 9px; }
+.conversation-row.follow-up-due { box-shadow: inset 3px 0 #b87924; background: #fffaf1; }
 .conversation-avatar, .chat-avatar { flex: 0 0 auto; display: grid; place-items: center; border-radius: 50%; background: #dceae1; color: var(--green-dark); font-weight: 800; }
 .conversation-avatar { width: 42px; height: 42px; font-size: 15px; }
 .conversation-copy { min-width: 0; flex: 1; display: grid; gap: 7px; }

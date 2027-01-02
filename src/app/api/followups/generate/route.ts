@@ -39,7 +39,7 @@ Original subject: ${originalSubject}
 Previous email: ${previousEmail || "No previous email body available"}
 Spatial context: ${lead.gis_audit_summary || "No verified spatial context"}
 Portfolio: ${outreachPlaybook.portfolioUrl}
-Sender: Adeoye Favour Olamilekan — Remote Sensing, GIS & WebGIS Developer
+Sender: Adeoye Favour Olamilekan — Remote Sensing & Geospatial Scientist
 
 Rules:
 - Write 45-65 words.
@@ -51,7 +51,7 @@ Rules:
 - Subject must be under 50 characters and not duplicate Re: unnecessarily.
 - Return valid JSON with keys subject and body.
 - End the body exactly with:
-Adeoye Favour Olamilekan — Remote Sensing, GIS & WebGIS Developer`;
+Adeoye Favour Olamilekan — Remote Sensing & Geospatial Scientist`;
 
   try {
     const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${apiKey}`, {

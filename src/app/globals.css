@@ -438,8 +438,8 @@ td small { display: block; color: var(--muted); margin-top: 3px; }
   .conversation { min-height: calc(100vh - 180px); }
   .message { max-width: 94%; }
   .settings-card { padding: 16px; }
-  .messages-app { display: block; height: calc(100dvh - 58px); min-height: 0; overflow: hidden; background: #f1f4f1; }
-  .messages-workspace { display: block; height: calc(100dvh - 58px); overflow: hidden; background: #f1f4f1; }
+  .messages-app { display: block; height: 100dvh; min-height: 0; overflow: hidden; background: #f1f4f1; }
+  .messages-workspace { display: block; height: calc(100dvh - 58px); margin-top: 58px; overflow: hidden; background: #f1f4f1; }
   .conversation-list { width: 100%; height: 100%; border-right: 0; }
   .messages-workspace.has-active .conversation-list { display: none; }
   .messages-workspace:not(.has-active) .chat-window { display: none; }

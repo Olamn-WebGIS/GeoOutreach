@@ -47,7 +47,7 @@ export default function WorkspaceSidebar({ active, compact = false }: WorkspaceS
       <div className="sender-card">
         <span>Sender</span>
         <strong>Adeoye Favour Olamilekan</strong>
-        <small>Remote Sensing, GIS &amp; WebGIS Developer</small>
+        <small>Remote Sensing &amp; Geospatial Scientist</small>
       </div>
     </aside>
   );

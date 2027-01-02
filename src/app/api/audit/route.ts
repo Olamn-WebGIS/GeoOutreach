@@ -134,7 +134,7 @@ The subject must be under 50 characters.
 Strictly include the portfolio URL.
 Do not place any punctuation immediately after the portfolio URL.
 End exactly with:
-Adeoye Favour Olamilekan — Remote Sensing, GIS & WebGIS Developer`;
+Adeoye Favour Olamilekan — Remote Sensing & Geospatial Scientist`;
     try {
       const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${apiKey}`, {
         method: "POST",
@@ -176,7 +176,7 @@ Adeoye Favour Olamilekan — Remote Sensing, GIS & WebGIS Developer`;
   const portfolioLine = safePortfolioUrl
     ? `Here are examples of my work: ${safePortfolioUrl}`
     : "I would be happy to share relevant examples of my Remote Sensing, GIS, and WebGIS work.";
-  const fallbackBody = `Hi ${lead.decision_maker_name || "there"},\n\nI reviewed ${lead.company_name}'s public projects and spatial context. ${outreachHook}\n\nI use Remote Sensing, GIS and WebGIS workflows to turn fragmented spatial data into practical decision tools. ${portfolioLine}\n\nWould a short review of the workflow be useful?\n\nAdeoye Favour Olamilekan — Remote Sensing, GIS & WebGIS Developer`;
+  const fallbackBody = `Hi ${lead.decision_maker_name || "there"},\n\nI reviewed ${lead.company_name}'s public projects and spatial context. ${outreachHook}\n\nI use Remote Sensing, GIS and WebGIS workflows to turn fragmented spatial data into practical decision tools. ${portfolioLine}\n\nWould a short review of the workflow be useful?\n\nAdeoye Favour Olamilekan — Remote Sensing & Geospatial Scientist`;
   const draftBody = ai.email_body || fallbackBody;
   const draftSubject = String(ai.email_subject ?? "").slice(0, 49);
   const hasPlaceholder = containsOutreachPlaceholder(`${draftSubject}\n${draftBody}`);

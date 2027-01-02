@@ -1,6 +1,6 @@
 export const outreachPlaybook = {
   senderBio:
-    "Adeoye Favour Olamilekan is a Remote Sensing, GIS, and WebGIS specialist who helps firms turn satellite imagery, spatial datasets, field context, and project information into practical decision tools.",
+    "Adeoye Favour Olamilekan is a Remote Sensing & Geospatial Scientist who uses GIS and WebGIS to help firms turn satellite imagery, spatial datasets, field context, and project information into practical decision tools.",
   portfolioUrl: "https://favour-portfolio-psi.vercel.app/",
   toneRules: [
     "Keep the email concise, professional, and specific.",

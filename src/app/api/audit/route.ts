@@ -106,14 +106,20 @@ Few-shot example body: ${outreachPlaybook.fewShotExamples[0].body}
 Company: ${lead.company_name}
 Niche: ${lead.segment}
 Decision maker: ${lead.decision_maker_name || evidence.decisionMakerNames[0] || "the relevant director"}
-Website evidence: ${evidence.text.slice(0, 7000)}
-Projects: ${evidence.projects.join("; ") || "Not identified"}
+Website evidence (scraped from homepage and internal About, Team, Contact, Projects, and Services pages):
+${evidence.text.slice(0, 20000)}
+Page titles: ${evidence.pageTitles.join(" | ") || "Not identified"}
+Website sections/headings: ${evidence.headings.join(" | ") || "Not identified"}
+Projects or active services: ${evidence.projects.join("; ") || "Not identified"}
 Public emails: ${evidence.emails.join(", ") || "None found"}
 Spatial audit verified: ${spatial.verified ? "yes" : "no"}
 Spatial audit context: ${spatialSummary || "Neutral: no verified nearby spatial context"}
 Portfolio URL: ${safePortfolioUrl || "No portfolio URL configured"}
 
 STRICT GROUNDING:
+- Read the scraped website evidence deeply. Explain what this specific company appears to do, name its services/projects/market where supported, and tailor the bottleneck to that work.
+- Propose one realistic Remote Sensing, GIS, spatial-data, or WebGIS improvement tied to the company's work: for example site monitoring, spatial project reporting, route/asset mapping, land-cover/change detection, drainage or DEM analysis, portfolio/location insights, or survey-data integration.
+- Do not repeat the same generic sentence across leads. Use the company name naturally and reference lead-specific evidence or spatial context.
 - The decision maker is Mr Hanratty only if this website evidence or lead record clearly identifies that name; otherwise use a neutral greeting.
 - Write natural British English and correctly handle company possessives. For example, write "PFK Estate Agents’" for a company name ending in s, not "PFK Estate Agents'".
 - Use the scraped public website evidence and the company name. Do not write a generic paragraph that ignores the firm's actual work.
@@ -174,7 +180,7 @@ Adeoye Favour Olamilekan — Remote Sensing, GIS & WebGIS Developer`;
   const draftBody = ai.email_body || fallbackBody;
   const draftSubject = String(ai.email_subject ?? "").slice(0, 49);
   const hasPlaceholder = containsOutreachPlaceholder(`${draftSubject}\n${draftBody}`);
-  const cleanBody = !spatial.verified || hasPlaceholder ? fallbackBody : draftBody;
+  const cleanBody = hasPlaceholder ? fallbackBody : draftBody;
   const cleanSubject = containsOutreachPlaceholder(draftSubject) ? `${lead.company_name} + spatial workflows` : draftSubject;
   const recipientEmail = lead.email && isLikelyPublicEmail(lead.email)
     ? lead.email

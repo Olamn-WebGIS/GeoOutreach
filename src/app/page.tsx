@@ -25,6 +25,8 @@ export default function Home() {
   const [replyBody, setReplyBody] = useState("");
   const [sendPaused, setSendPaused] = useState(false);
   const [actionError, setActionError] = useState("");
+  const [page, setPage] = useState(1);
+  const pageSize = 50;
   const followUpAvailable = Boolean(
     draft?.follow_up_at
     && new Date(draft.follow_up_at).getTime() <= Date.now()
@@ -36,15 +38,18 @@ export default function Home() {
     if (region) params.set("region", region);
     if (segment) params.set("segment", segment);
     if (status) params.set("status", status);
-    params.set("limit", "500");
-    params.set("offset", "0");
+    params.set("limit", String(pageSize));
+    params.set("offset", String((page - 1) * pageSize));
     const response = await fetch(`/api/leads?${params}`);
     const result = await response.json();
     setLeads(result.leads ?? []);
     setTotalLeads(result.total ?? result.leads?.length ?? 0);
-  }, [region, segment, status]);
+  }, [region, segment, status, page]);
 
   useEffect(() => { void loadLeads(); }, [loadLeads]);
+  useEffect(() => {
+    setPage(1);
+  }, [region, segment, status]);
   useEffect(() => {
     setToday(new Date().toISOString().slice(0, 10));
   }, []);
@@ -313,7 +318,7 @@ export default function Home() {
         </section>
 
         <section className="lead-table-card">
-          <div className="table-head"><h2>Leads</h2><span>{leads.length} records</span></div>
+          <div className="table-head"><h2>Leads</h2><span>{totalLeads} records</span></div>
           <div className="table-wrap">
             <table>
               <thead><tr><th>Company</th><th>Region</th><th>Segment</th><th>Status</th><th>Audit</th><th></th></tr></thead>
@@ -333,6 +338,16 @@ export default function Home() {
             </table>
             {!leads.length && <div className="empty">No leads match these filters.</div>}
           </div>
+          {totalLeads > 0 && (
+            <div className="lead-pagination">
+              <span>Showing {Math.min((page - 1) * pageSize + 1, totalLeads)}–{Math.min(page * pageSize, totalLeads)} of {totalLeads}</span>
+              <div>
+                <button className="secondary-button" onClick={() => setPage((current) => Math.max(1, current - 1))} disabled={page === 1}>Previous</button>
+                <span>Page {page} of {Math.max(1, Math.ceil(totalLeads / pageSize))}</span>
+                <button className="secondary-button" onClick={() => setPage((current) => Math.min(Math.ceil(totalLeads / pageSize), current + 1))} disabled={page >= Math.ceil(totalLeads / pageSize)}>Next</button>
+              </div>
+            </div>
+          )}
           {importMode === "osm" && (
             <div className="results-attribution">Data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap contributors</a></div>
           )}

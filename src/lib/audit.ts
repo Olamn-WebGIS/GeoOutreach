@@ -8,6 +8,7 @@ export interface WebsiteEvidence {
   scraped: boolean;
   pageTitles: string[];
   headings: string[];
+  metadata: string[];
 }
 
 export function isLikelyPublicEmail(email: string): boolean {
@@ -33,6 +34,7 @@ export async function fetchWebsiteEvidence(website: string): Promise<WebsiteEvid
       scraped: false,
       pageTitles: [],
       headings: [],
+      metadata: [],
     };
   }
   const paths = new Set([
@@ -55,6 +57,7 @@ export async function fetchWebsiteEvidence(website: string): Promise<WebsiteEvid
   const projects = new Set<string>();
   const titles = new Set<string>();
   const headings = new Set<string>();
+  const metadata = new Set<string>();
   let checked = 0;
 
   for (const path of paths) {
@@ -72,6 +75,11 @@ export async function fetchWebsiteEvidence(website: string): Promise<WebsiteEvid
       if (pageTitle) titles.add(pageTitle);
       const description = $('meta[name="description"]').attr("content")?.trim();
       if (description) chunks.push(`Meta description: ${description}`);
+      if (description) metadata.add(description);
+      const ogTitle = $('meta[property="og:title"]').attr("content")?.trim();
+      const ogDescription = $('meta[property="og:description"]').attr("content")?.trim();
+      if (ogTitle) metadata.add(`OG title: ${ogTitle}`);
+      if (ogDescription) metadata.add(`OG description: ${ogDescription}`);
       $("a[href]").each((_, el) => {
         const href = $(el).attr("href")?.trim();
         if (!href) return;
@@ -118,6 +126,7 @@ export async function fetchWebsiteEvidence(website: string): Promise<WebsiteEvid
     scraped: text.length > 0,
     pageTitles: [...titles].slice(0, 12),
     headings: [...headings].slice(0, 30),
+    metadata: [...metadata].slice(0, 20),
   };
 }
 

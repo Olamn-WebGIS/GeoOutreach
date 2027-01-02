@@ -109,6 +109,7 @@ Decision maker: ${lead.decision_maker_name || evidence.decisionMakerNames[0] || 
 Website evidence (scraped from homepage and internal About, Team, Contact, Projects, and Services pages):
 ${evidence.text.slice(0, 20000)}
 Page titles: ${evidence.pageTitles.join(" | ") || "Not identified"}
+Website metadata: ${evidence.metadata.join(" | ") || "Not identified"}
 Website sections/headings: ${evidence.headings.join(" | ") || "Not identified"}
 Projects or active services: ${evidence.projects.join("; ") || "Not identified"}
 Public emails: ${evidence.emails.join(", ") || "None found"}
@@ -117,6 +118,10 @@ Spatial audit context: ${spatialSummary || "Neutral: no verified nearby spatial 
 Portfolio URL: ${safePortfolioUrl || "No portfolio URL configured"}
 
 STRICT GROUNDING:
+- Start with the company name or its real work. Do not open with generic phrases such as "Hope you are well", "Nice to meet you", or "I hope this finds you well".
+- Infer the company's core business from title tags, metadata, page headings, services, and projects. Use a precise first sentence that proves you understood what the company does.
+- State one credible way Remote Sensing or GIS could improve that business: be specific to its operations, assets, projects, sites, routes, land, infrastructure, environmental evidence, reporting, or customer experience.
+- End the middle of the email with a low-pressure opportunity to discuss a specific use case; do not ask for a generic meeting.
 - Read the scraped website evidence deeply. Explain what this specific company appears to do, name its services/projects/market where supported, and tailor the bottleneck to that work.
 - Propose one realistic Remote Sensing, GIS, spatial-data, or WebGIS improvement tied to the company's work: for example site monitoring, spatial project reporting, route/asset mapping, land-cover/change detection, drainage or DEM analysis, portfolio/location insights, or survey-data integration.
 - Do not repeat the same generic sentence across leads. Use the company name naturally and reference lead-specific evidence or spatial context.
@@ -176,7 +181,7 @@ Adeoye Favour Olamilekan — Remote Sensing & Geospatial Scientist`;
   const portfolioLine = safePortfolioUrl
     ? `Here are examples of my work: ${safePortfolioUrl}`
     : "I would be happy to share relevant examples of my Remote Sensing, GIS, and WebGIS work.";
-  const fallbackBody = `Hi ${lead.decision_maker_name || "there"},\n\nI reviewed ${lead.company_name}'s public projects and spatial context. ${outreachHook}\n\nI use Remote Sensing, GIS and WebGIS workflows to turn fragmented spatial data into practical decision tools. ${portfolioLine}\n\nWould a short review of the workflow be useful?\n\nAdeoye Favour Olamilekan — Remote Sensing & Geospatial Scientist`;
+  const fallbackBody = `${lead.company_name} appears to be working on location-dependent projects and public spatial data. ${outreachHook}\n\nI use Remote Sensing, GIS and WebGIS workflows to turn that location and project context into practical decision tools. ${portfolioLine}\n\nWould it be useful to discuss one specific spatial workflow for ${lead.company_name}?\n\nAdeoye Favour Olamilekan — Remote Sensing & Geospatial Scientist`;
   const draftBody = ai.email_body || fallbackBody;
   const draftSubject = String(ai.email_subject ?? "").slice(0, 49);
   const hasPlaceholder = containsOutreachPlaceholder(`${draftSubject}\n${draftBody}`);

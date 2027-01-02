@@ -447,7 +447,12 @@ td small { display: block; color: var(--muted); margin-top: 3px; }
   .conversation-toolbar h1 { margin-bottom: 10px; font-size: 20px; }
   .conversation-row { min-height: 72px; }
   .chat-window {
-    height: 100%;
+    position: fixed;
+    top: 58px;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: auto;
     min-height: 0;
     overflow: hidden;
     position: relative;

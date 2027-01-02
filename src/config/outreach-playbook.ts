@@ -4,6 +4,8 @@ export const outreachPlaybook = {
   portfolioUrl: "https://favour-portfolio-psi.vercel.app/",
   toneRules: [
     "Keep the email concise, professional, and specific.",
+    "Open with the company's actual work or a specific project/service you can infer from its metadata and website.",
+    "Propose a specific business use case for Remote Sensing, GIS, or WebGIS.",
     "Use a calm consultative tone; never use hype or pressure.",
     "Reference only evidence visible in public company context.",
     "Do not claim that a spatial bottleneck is verified unless the audit summary supports it.",

@@ -395,8 +395,8 @@ td small { display: block; color: var(--muted); margin-top: 3px; }
   .conversation { min-height: calc(100vh - 180px); }
   .message { max-width: 94%; }
   .settings-card { padding: 16px; }
-  .messages-app { display: block; height: calc(var(--visible-height, 100dvh) - var(--header-offset, 58px)); min-height: 0; overflow: hidden; }
-  .messages-workspace { display: block; height: calc(var(--visible-height, 100dvh) - var(--header-offset, 58px)); overflow: hidden; }
+  .messages-app { display: block; height: calc(100dvh - 58px); min-height: 0; overflow: hidden; }
+  .messages-workspace { display: block; height: calc(100dvh - 58px); overflow: hidden; }
   .conversation-list { width: 100%; height: 100%; border-right: 0; }
   .messages-workspace.has-active .conversation-list { display: none; }
   .messages-workspace:not(.has-active) .chat-window { display: none; }
@@ -404,9 +404,12 @@ td small { display: block; color: var(--muted); margin-top: 3px; }
   .conversation-toolbar h1 { margin-bottom: 10px; font-size: 20px; }
   .conversation-row { min-height: 72px; }
   .chat-window {
-    height: calc(var(--visible-height, 100dvh) - var(--header-offset, 58px));
+    height: 100%;
+    min-height: 0;
+    overflow: hidden;
     position: relative;
     isolation: isolate;
+    grid-template-rows: auto minmax(0, 1fr) auto;
   }
   .chat-header { min-height: 68px; padding: 9px 10px; gap: 8px; }
   .mobile-back { width: 34px; height: 34px; display: grid; place-items: center; border: 0; border-radius: 8px; background: #edf2ef; color: var(--ink); font-size: 28px; line-height: 1; }
@@ -417,10 +420,7 @@ td small { display: block; color: var(--muted); margin-top: 3px; }
   .chat-scroll { padding: 12px 10px 16px; }
   .chat-bubble { max-width: 86%; }
   .chat-composer {
-    position: sticky;
-    left: 0;
-    right: 0;
-    bottom: 0;
+    position: relative;
     margin: 0;
     z-index: 20;
     grid-template-columns: minmax(0,1fr) 64px;

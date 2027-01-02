@@ -72,29 +72,6 @@ export default function MessagesPage() {
     chatEndRef.current?.scrollIntoView({ block: "end" });
   }, [active?.messages.length, selectedId]);
 
-  useEffect(() => {
-    const viewport = window.visualViewport;
-    if (!viewport) return;
-
-    const updateViewport = () => {
-      const keyboardHeight = Math.max(0, window.innerHeight - viewport.height - viewport.offsetTop);
-      document.documentElement.style.setProperty("--keyboard-height", `${keyboardHeight}px`);
-      document.documentElement.style.setProperty("--visible-height", `${viewport.height}px`);
-      document.documentElement.style.setProperty("--header-offset", "58px");
-      requestAnimationFrame(() => chatEndRef.current?.scrollIntoView({ block: "end" }));
-    };
-
-    updateViewport();
-    viewport.addEventListener("resize", updateViewport);
-    viewport.addEventListener("scroll", updateViewport);
-    return () => {
-      viewport.removeEventListener("resize", updateViewport);
-      viewport.removeEventListener("scroll", updateViewport);
-      document.documentElement.style.removeProperty("--keyboard-offset");
-      document.documentElement.style.removeProperty("--keyboard-height");
-      document.documentElement.style.removeProperty("--visible-height");
-    };
-  }, []);
 
   async function sendReply() {
     if (!active || !replyBody.trim() || sending) return;
